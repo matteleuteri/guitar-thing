@@ -3,6 +3,13 @@
 **Written:** Oct 1 2026, for picking this up later. Updated Oct 3 2026.
 **Branch:** `main` — 4 commits ahead of `origin/main`, **unpushed**.
 
+> **Dec 23 2026:** the riff work below shipped. The latest landed slice is the
+> asset-free 3D fret-hand debug MVP (`debug/fret-hand.html`) plus
+> `docs/chord-fingering-transitions.md`, amended into one commit above the
+> previous `origin/main` and pushed. Its fingers are planar by construction
+> (MCP→tip in XZ, only Y arches) — see the doc's "Current MVP (debug)" section
+> and `AGENTS.md`'s Structure note before touching the posing code.
+
 > Design detail lives in `AGENTS.md` ("In flight" at the top, then "Riff
 > trainer"). User-facing docs in `README.md`. This file is only "where we are
 > and what's next" — don't let it duplicate those.

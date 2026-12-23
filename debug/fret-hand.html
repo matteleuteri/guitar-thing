@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>3D fretboard hand MVP — C major</title>
+  <style>
+    :root {
+      --bg: #14171c;
+      --panel: #1d222a;
+      --line: #33404f;
+      --text: #e6ecf3;
+      --muted: #93a3b4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+    h1 { margin: 0 0 4px; font-size: 1.4rem; }
+    p { margin: 0 0 12px; color: var(--muted); max-width: 75ch; }
+    .wrap {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      display: inline-block;
+      max-width: 100%;
+    }
+    #scene {
+      width: min(960px, calc(100vw - 64px));
+      height: min(680px, calc(100vh - 180px));
+      min-height: 480px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #0f1318;
+      position: relative;
+    }
+    #scene canvas { display: block; width: 100% !important; height: 100% !important; }
+    .meta { margin-top: 10px; font-size: 13px; color: var(--muted); }
+    .meta strong { color: var(--text); }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 10px 16px; margin-top: 10px; font-size: 12px; color: var(--muted); }
+    .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: middle; margin-right: 6px; }
+  </style>
+</head>
+<body>
+  <h1>3D fretboard hand MVP</h1>
+  <p>Single-chord proof: C major (open <code>x32010</code>) in standard tuning. Drag to orbit, scroll to zoom, right-drag to pan.</p>
+
+  <div class="wrap">
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap;">
+      <button id="prev" style="background:#2a2a2a;color:#e6e6e6;border:1px solid #444;border-radius:6px;padding:7px 14px;font:inherit;cursor:pointer;">◀ Prev</button>
+      <button id="next" style="background:#2a2a2a;color:#e6e6e6;border:1px solid #444;border-radius:6px;padding:7px 14px;font:inherit;cursor:pointer;">Next ▶</button>
+      <span id="chordLabel" style="color:#e6ecf3;font-weight:600;margin-left:8px;"></span>
+      <span id="chordCount" style="color:#93a3b4;font-size:13px;"></span>
+    </div>
+    <div id="scene"></div>
+    <div class="legend">
+      <span><span class="swatch" style="background:#f2c14e"></span>yellow hand</span>
+      <span><span class="swatch" style="background:#2ea86a"></span>finger placement</span>
+      <span><span class="swatch" style="background:#8fd7a8"></span>open string (○)</span>
+      <span><span class="swatch" style="background:#ff8a8a"></span>muted string (×)</span>
+    </div>
+    <div class="meta" id="meta"></div>
+    <div class="hint">3D prototype (Three.js). The hand is a stylized procedural model posed for this chord; finger segments are separate objects so they can be animated later.</div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // --- MVP data -----------------------------------------------------------
+    // Standard tuning, low -> high (stringIndex 0 = low E, 5 = high e).
+    const tuning = ["E2", "A2", "D3", "G3", "B3", "E4"];
+    const FINGER_NAMES = { 1: "index", 2: "middle", 3: "ring", 4: "pinky" };
+    const baseChords = [
+      {
+        name: "C major", shape: "x32010", frets: [null, 3, 2, 0, 1, 0],
+        placements: [
+          { stringIndex: 1, fret: 3, finger: 3, name: "ring" },
+          { stringIndex: 2, fret: 2, finger: 2, name: "middle" },
+          { stringIndex: 4, fret: 1, finger: 1, name: "index" },
+        ],
+      },
+      {
+        name: "G major", shape: "320003", frets: [3, 2, 0, 0, 0, 3],
+        placements: [
+          { stringIndex: 0, fret: 3, finger: 2, name: "middle" },
+          { stringIndex: 1, fret: 2, finger: 1, name: "index" },
+          { stringIndex: 5, fret: 3, finger: 3, name: "ring" },
+        ],
+      },
+      {
+        name: "D major", shape: "xx0232", frets: [null, null, 0, 2, 3, 2],
+        placements: [
+          { stringIndex: 3, fret: 2, finger: 1, name: "index" },
+          { stringIndex: 4, fret: 3, finger: 3, name: "ring" },
+          { stringIndex: 5, fret: 2, finger: 2, name: "middle" },
+        ],
+      },
+      {
+        name: "E major", shape: "022100", frets: [0, 2, 2, 1, 0, 0],
+        placements: [
+          { stringIndex: 1, fret: 2, finger: 2, name: "middle" },
+          { stringIndex: 2, fret: 2, finger: 3, name: "ring" },
+          { stringIndex: 3, fret: 1, finger: 1, name: "index" },
+        ],
+      },
+      {
+        name: "A major", shape: "x02220", frets: [null, 0, 2, 2, 2, 0],
+        placements: [
+          { stringIndex: 2, fret: 2, finger: 1, name: "index" },
+          { stringIndex: 3, fret: 2, finger: 2, name: "middle" },
+          { stringIndex: 4, fret: 2, finger: 3, name: "ring" },
+        ],
+      },
+      {
+        name: "A minor", shape: "x02210", frets: [null, 0, 2, 2, 1, 0],
+        placements: [
+          { stringIndex: 2, fret: 2, finger: 2, name: "middle" },
+          { stringIndex: 3, fret: 2, finger: 3, name: "ring" },
+          { stringIndex: 4, fret: 1, finger: 1, name: "index" },
+        ],
+      },
+      {
+        name: "E minor", shape: "022000", frets: [0, 2, 2, 0, 0, 0],
+        placements: [
+          { stringIndex: 1, fret: 2, finger: 2, name: "middle" },
+          { stringIndex: 2, fret: 2, finger: 3, name: "ring" },
+        ],
+      },
+      {
+        name: "D minor", shape: "xx0231", frets: [null, null, 0, 2, 3, 1],
+        placements: [
+          { stringIndex: 3, fret: 2, finger: 2, name: "middle" },
+          { stringIndex: 4, fret: 3, finger: 3, name: "ring" },
+          { stringIndex: 5, fret: 1, finger: 1, name: "index" },
+        ],
+      },
+    ];
+
+    // Variation: shift every finger up by one (index->middle, middle->ring, ring->pinky).
+    const pinkyVariations = baseChords.map((chord) => ({
+      ...chord,
+      name: `${chord.name} (M/R/P variation)`,
+      variant: "mrp",
+      placements: chord.placements.map((p) => {
+        const finger = p.finger + 1;
+        return { ...p, finger, name: FINGER_NAMES[finger] || String(finger) };
+      }),
+    }));
+
+    const chords = [...baseChords, ...pinkyVariations];
+    let currentChord = 0;
+
+    // --- Scene --------------------------------------------------------------
+    const container = document.getElementById('scene');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x10141a);
+
+    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+    camera.position.set(4.2, 5.2, 6.2);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0.3, 0.0, 2.0);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+
+    function resize() {
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    // Lights
+    scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+    const key = new THREE.DirectionalLight(0xfff2d8, 1.15);
+    key.position.set(4, 8, 5);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.camera.near = 0.5;
+    key.shadow.camera.far = 30;
+    key.shadow.camera.left = -6;
+    key.shadow.camera.right = 6;
+    key.shadow.camera.top = 8;
+    key.shadow.camera.bottom = -6;
+    scene.add(key);
+    const fill = new THREE.DirectionalLight(0x9ecbff, 0.45);
+    fill.position.set(-5, 4, 2);
+    scene.add(fill);
+    const rim = new THREE.DirectionalLight(0xffffff, 0.35);
+    rim.position.set(-2, 5, -4);
+    scene.add(rim);
+
+    // Ground (subtle)
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(30, 30),
+      new THREE.MeshStandardMaterial({ color: 0x151a20, roughness: 0.95, metalness: 0.0 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -1.6;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    // --- Fretboard coordinates ----------------------------------------------
+    // Neck lies along +Z. Nut at z=0, frets go toward +Z (toward body).
+    // Strings run across X. stringIndex 0 (low E) is leftmost (-X), 5 is rightmost (+X).
+    const stringCount = 6;
+    const fretsShown = 5;
+    const stringSpacing = 0.36;
+    const fretSpacing = 0.82;
+    const boardWidth = (stringCount - 1) * stringSpacing; // 1.8
+    const boardLength = fretsShown * fretSpacing;
+    const boardTopY = 0;
+    const neckDepth = 0.22;
+
+    function stringX(stringIndex) {
+      return (stringIndex - (stringCount - 1) / 2) * stringSpacing;
+    }
+    function fretZ(fret) {
+      // Press point: middle of the fret space, slightly behind the fret wire.
+      return (fret - 0.5) * fretSpacing;
+    }
+    function fretLineZ(fret) {
+      return fret * fretSpacing;
+    }
+
+    // --- Fretboard ----------------------------------------------------------
+    const fretboardGroup = new THREE.Group();
+    scene.add(fretboardGroup);
+
+    // Neck: D-shaped cross section (flat top, rounded back), thinner width,
+    // thicker depth — closer to a real guitar neck.
+    const neckW = boardWidth + 0.28;   // narrower (closer to strings)
+    const neckH = 0.62;                 // thicker depth (top face to back)
+    const hw = neckW / 2;
+    const neckShape = new THREE.Shape();
+    neckShape.moveTo(-hw, 0);
+    neckShape.lineTo(hw, 0);
+    neckShape.lineTo(hw, -neckH * 0.35);
+    neckShape.quadraticCurveTo(hw * 0.98, -neckH, 0, -neckH);
+    neckShape.quadraticCurveTo(-hw * 0.98, -neckH, -hw, -neckH * 0.35);
+    neckShape.lineTo(-hw, 0);
+    const neckGeo = new THREE.ExtrudeGeometry(neckShape, { depth: boardLength + 0.9, bevelEnabled: false });
+    const neckMat = new THREE.MeshStandardMaterial({ color: 0x3a2618, roughness: 0.72, metalness: 0.05 });
+    const neck = new THREE.Mesh(neckGeo, neckMat);
+    // Shape is in XY, extruded along +Z. Position so top is at y=0 and z starts at -0.5.
+    neck.position.set(0, 0, -0.5);
+    neck.receiveShadow = true;
+    neck.castShadow = true;
+    fretboardGroup.add(neck);
+
+    // Fretboard surface (rosewood-ish), flat on top.
+    const fbGeo = new THREE.BoxGeometry(boardWidth + 0.18, 0.06, boardLength + 0.75);
+    const fbMat = new THREE.MeshStandardMaterial({ color: 0x1f1714, roughness: 0.55, metalness: 0.08 });
+    const fb = new THREE.Mesh(fbGeo, fbMat);
+    fb.position.set(0, 0.03, boardLength / 2 - 0.05);
+    fb.receiveShadow = true;
+    fretboardGroup.add(fb);
+
+    // Nut
+    const nutGeo = new THREE.BoxGeometry(boardWidth + 0.2, 0.16, 0.14);
+    const nutMat = new THREE.MeshStandardMaterial({ color: 0xf0e6d2, roughness: 0.35, metalness: 0.0 });
+    const nut = new THREE.Mesh(nutGeo, nutMat);
+    nut.position.set(0, 0.08, 0);
+    nut.castShadow = true;
+    nut.receiveShadow = true;
+    fretboardGroup.add(nut);
+
+    // Frets (metal wires)
+    const fretMat = new THREE.MeshStandardMaterial({ color: 0xc8ccd2, roughness: 0.25, metalness: 0.85 });
+    for (let f = 1; f <= fretsShown; f++) {
+      const z = fretLineZ(f);
+      const fretGeo = new THREE.CylinderGeometry(0.028, 0.028, boardWidth + 0.18, 16);
+      const wire = new THREE.Mesh(fretGeo, fretMat);
+      wire.rotation.z = Math.PI / 2;
+      wire.position.set(0, 0.065, z);
+      wire.castShadow = true;
+      wire.receiveShadow = true;
+      fretboardGroup.add(wire);
+
+      // fret number label (sprite)
+      const label = makeTextSprite(String(f), { color: '#aeb8c4', fontSize: 34, scale: 0.45 });
+      label.position.set(-boardWidth / 2 - 0.45, 0.05, z - fretSpacing / 2);
+      fretboardGroup.add(label);
+    }
+
+    // Fret markers (inlays)
+    const inlayMat = new THREE.MeshStandardMaterial({ color: 0xd8ccb8, roughness: 0.4, metalness: 0.05 });
+    for (const markerFret of [3, 5]) {
+      if (markerFret > fretsShown) continue;
+      const inlay = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.02, 24), inlayMat);
+      inlay.position.set(0, 0.065, fretZ(markerFret));
+      fretboardGroup.add(inlay);
+    }
+
+    // Strings
+    const stringColors = [0xc8b89a, 0xcfc09e, 0xd6c9a4, 0xdedede, 0xe3e3e3, 0xe8e8e8];
+    const stringRadii = [0.018, 0.015, 0.012, 0.009, 0.007, 0.0055];
+    for (let s = 0; s < stringCount; s++) {
+      const x = stringX(s);
+      const geo = new THREE.CylinderGeometry(stringRadii[s], stringRadii[s], boardLength + 0.85, 10);
+      const mat = new THREE.MeshStandardMaterial({ color: stringColors[s], roughness: 0.3, metalness: 0.75 });
+      const str = new THREE.Mesh(geo, mat);
+      str.rotation.x = Math.PI / 2;
+      str.position.set(x, 0.11, boardLength / 2 - 0.08);
+      str.castShadow = true;
+      fretboardGroup.add(str);
+
+      // String label near nut
+      const name = tuning[s];
+      const lbl = makeTextSprite(name, { color: '#9aa6b3', fontSize: 28, scale: 0.32 });
+      lbl.position.set(x, 0.12, -0.38);
+      fretboardGroup.add(lbl);
+    }
+
+    // --- Helpers ------------------------------------------------------------
+    function makeTextSprite(text, opts = {}) {
+      const color = opts.color || '#ffffff';
+      const fontSize = opts.fontSize || 32;
+      const fontWeight = opts.fontWeight || '600';
+      const scale = opts.scale || 0.4;
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.font = `${fontWeight} ${fontSize}px system-ui, -apple-system, Segoe UI, sans-serif`;
+      ctx.fillStyle = color;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.needsUpdate = true;
+      const mat = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: true });
+      const sprite = new THREE.Sprite(mat);
+      sprite.scale.set(scale * 2, scale, 1);
+      return sprite;
+    }
+
+    function disposeObject(obj) {
+      obj.traverse((child) => {
+        if (child.geometry) child.geometry.dispose();
+        if (child.material) {
+          const mats = Array.isArray(child.material) ? child.material : [child.material];
+          for (const m of mats) {
+            if (m.map) m.map.dispose();
+            // Don't dispose shared skin/nail materials; per-object materials are fine to leak in this debug page.
+          }
+        }
+      });
+    }
+
+    // --- Dynamic chord rendering -------------------------------------------
+    const chordGroup = new THREE.Group();
+    scene.add(chordGroup);
+
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xf2c14e, roughness: 0.42, metalness: 0.05 });
+    const skinDarkMat = new THREE.MeshStandardMaterial({ color: 0xdca43a, roughness: 0.5, metalness: 0.04 });
+    const nailMat = new THREE.MeshStandardMaterial({ color: 0xffe8b8, roughness: 0.25, metalness: 0.05 });
+
+    function addFinger(group, fingerDef) {
+      const fingerGroup = new THREE.Group();
+      fingerGroup.name = fingerDef.id;
+      group.add(fingerGroup);
+
+      const pts = fingerDef.joints; // [mcp, pip, dip, tip]
+      const radii = fingerDef.radii;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = new THREE.Vector3(...pts[i]);
+        const b = new THREE.Vector3(...pts[i + 1]);
+        const mid = new THREE.Vector3().addVectors(a, b).multiplyScalar(0.5);
+        const dir = new THREE.Vector3().subVectors(b, a);
+        const len = dir.length();
+        if (len < 0.0001) continue;
+        const rA = radii[i];
+        const rB = radii[i + 1];
+        const segLen = Math.max(0.001, len - rB * 0.25);
+        const geo = new THREE.CylinderGeometry(rB * 0.96, rA, segLen, 18, 1, false);
+        const mesh = new THREE.Mesh(geo, i === 0 ? skinDarkMat : skinMat);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        mesh.position.copy(mid);
+        const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+        mesh.quaternion.copy(q);
+        fingerGroup.add(mesh);
+
+        const joint = new THREE.Mesh(new THREE.SphereGeometry(rA, 18, 14), skinMat);
+        joint.position.copy(a);
+        joint.castShadow = true;
+        joint.receiveShadow = true;
+        fingerGroup.add(joint);
+      }
+
+      const tipPos = new THREE.Vector3(...pts[pts.length - 1]);
+      const tipR = radii[radii.length - 1];
+      const tip = new THREE.Mesh(new THREE.SphereGeometry(tipR, 18, 14), skinMat);
+      tip.position.copy(tipPos);
+      tip.castShadow = true;
+      tip.receiveShadow = true;
+      fingerGroup.add(tip);
+
+      const last = new THREE.Vector3(...pts[pts.length - 1]);
+      const prev = new THREE.Vector3(...pts[pts.length - 2]);
+      const back = new THREE.Vector3().subVectors(prev, last).normalize();
+      const nailPos = last.clone().addScaledVector(back, tipR * 0.55).add(new THREE.Vector3(0, tipR * 0.35, 0));
+      const nail = new THREE.Mesh(new THREE.SphereGeometry(tipR * 0.58, 12, 10), nailMat);
+      nail.position.copy(nailPos);
+      nail.scale.set(1, 0.35, 0.85);
+      fingerGroup.add(nail);
+    }
+
+    // Fixed MCP bases per finger (outside +X edge of neck).
+    const MCP_BASE = {
+      1: [1.75, -0.40, 0.95],
+      2: [1.65, -0.40, 1.50],
+      3: [1.50, -0.40, 2.00],
+      4: [1.30, -0.40, 2.50],
+    };
+    const FINGER_RADII = {
+      1: [0.24, 0.21, 0.175, 0.155],
+      2: [0.245, 0.215, 0.18, 0.155],
+      3: [0.235, 0.205, 0.17, 0.15],
+      4: [0.21, 0.18, 0.155, 0.14],
+    };
+
+    // A finger bends in ONE plane: the vertical plane through its MCP and tip.
+    // All joints interpolate linearly from MCP to tip in XZ, and only Y arches
+    // up and over the fretboard. Nudging individual PIP/DIP joints sideways in
+    // X or Z was the source of the persistent left/right "bent finger" look.
+    function poseFinger(finger, target) {
+      const mcp = MCP_BASE[finger];
+      const [tx, ty, tz] = target;
+      const reach = Math.max(0, 1.5 - tx);
+      const archY = 0.86 + reach * 0.04;
+      const vx = tx - mcp[0];
+      const vz = tz - mcp[2];
+      const pip = [mcp[0] + vx * 0.42, archY, mcp[2] + vz * 0.42];
+      const dip = [mcp[0] + vx * 0.76, archY - 0.06, mcp[2] + vz * 0.76];
+      return [mcp, pip, dip, [tx, ty, tz]];
+    }
+
+    function curledFinger(finger) {
+      // Unused finger: lifted off the fretboard, pulled slightly back (+X) and
+      // toward the nut (-Z), curling upward in Y. Still planar in XZ.
+      const mcp = MCP_BASE[finger];
+      const dx = 0.18;
+      const dz = -0.32;
+      const pip = [mcp[0] + dx * 0.42, 0.55, mcp[2] + dz * 0.42];
+      const dip = [mcp[0] + dx * 0.76, 0.95, mcp[2] + dz * 0.76];
+      const tip = [mcp[0] + dx, 1.20, mcp[2] + dz];
+      return [mcp, pip, dip, tip];
+    }
+
+    function separateFingerPoses(poses) {
+      // poses: [{finger, joints, used}] sorted by finger number.
+      // Translate an unused finger WHOLE in Z to clear a fretted neighbor.
+      // Used fingers are never shifted or bent; unused ones stay planar
+      // because MCP, PIP, DIP and tip all move by the same amount.
+      const minZ = 0.30;
+      for (let pass = 0; pass < 4; pass++) {
+        for (let i = 0; i < poses.length; i++) {
+          if (poses[i].used) continue;
+          const neighbor = poses[i + 1] && poses[i + 1].used ? poses[i + 1]
+            : (poses[i - 1] && poses[i - 1].used ? poses[i - 1] : null);
+          if (!neighbor) continue;
+          const sign = poses[i + 1] && poses[i + 1].used ? -1 : 1;
+          let shift = 0;
+          for (const j of [1, 2]) {
+            const dz = neighbor.joints[j][2] - (poses[i].joints[j][2] + shift);
+            if (Math.abs(dz) < minZ) shift += sign * (minZ - Math.abs(dz));
+          }
+          shift = Math.max(-0.18, Math.min(0.18, shift));
+          for (const j of [0, 1, 2, 3]) poses[i].joints[j][2] += shift;
+        }
+      }
+    }
+
+    function buildHand(chord) {
+      const handGroup = new THREE.Group();
+      handGroup.name = 'hand';
+      chordGroup.add(handGroup);
+
+      // Palm
+      const palm = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.6, 2.0), skinMat);
+      palm.position.set(0.85, -1.15, 1.75);
+      palm.rotation.x = -0.18;
+      palm.rotation.z = 0.06;
+      palm.castShadow = true;
+      palm.receiveShadow = true;
+      handGroup.add(palm);
+
+      const palmPad = new THREE.Mesh(new THREE.SphereGeometry(1.1, 20, 16), skinMat);
+      palmPad.position.set(0.9, -1.1, 1.82);
+      palmPad.scale.set(1.25, 0.42, 1.05);
+      palmPad.castShadow = true;
+      palmPad.receiveShadow = true;
+      handGroup.add(palmPad);
+
+      const palmSide = new THREE.Mesh(new THREE.SphereGeometry(0.9, 18, 14), skinMat);
+      palmSide.position.set(1.45, -0.9, 1.65);
+      palmSide.scale.set(0.85, 0.52, 1.25);
+      palmSide.castShadow = true;
+      palmSide.receiveShadow = true;
+      handGroup.add(palmSide);
+
+      // Wrist / forearm stub
+      const wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.8, 1.5, 18), skinDarkMat);
+      wrist.position.set(0.95, -1.75, 3.35);
+      wrist.rotation.x = Math.PI / 2;
+      wrist.rotation.z = 0.06;
+      wrist.castShadow = true;
+      wrist.receiveShadow = true;
+      handGroup.add(wrist);
+
+      // Finger poses
+      const usedByFinger = new Map();
+      for (const p of chord.placements) usedByFinger.set(p.finger, p);
+
+      const poses = [];
+      for (const finger of [1, 2, 3, 4]) {
+        const placement = usedByFinger.get(finger);
+        const joints = placement
+          ? poseFinger(finger, [stringX(placement.stringIndex), 0.17, fretZ(placement.fret)])
+          : curledFinger(finger);
+        poses.push({ finger, joints, used: !!placement });
+      }
+      separateFingerPoses(poses);
+      for (const p of poses) {
+        addFinger(handGroup, {
+          id: `finger-${p.finger}`,
+          finger: p.finger,
+          joints: p.joints,
+          radii: FINGER_RADII[p.finger],
+        });
+      }
+
+      // Thumb
+      addFinger(handGroup, {
+        id: 'finger-thumb',
+        finger: 0,
+        joints: [
+          [0.30, -1.10, 1.45],
+          [-0.65, -0.90, 1.35],
+          [-1.65, -0.40, 1.45],
+          [-1.45,  0.10, 1.95],
+        ],
+        radii: [0.27, 0.23, 0.20, 0.175],
+      });
+    }
+
+    function buildMarkers(chord) {
+      // Open/muted markers per string
+      for (let s = 0; s < stringCount; s++) {
+        const fret = chord.frets[s];
+        if (fret === null || fret === 0) {
+          const mark = fret === null ? '×' : '○';
+          const color = fret === null ? '#ff8a8a' : '#8fd7a8';
+          const m = makeTextSprite(mark, { color, fontSize: 40, scale: 0.36, fontWeight: '700' });
+          m.position.set(stringX(s), 0.14, -0.62);
+          chordGroup.add(m);
+        }
+      }
+
+      // Placement markers
+      for (const p of chord.placements) {
+        const x = stringX(p.stringIndex);
+        const z = fretZ(p.fret);
+
+        const disc = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.13, 0.13, 0.025, 28),
+          new THREE.MeshStandardMaterial({ color: 0x2ea86a, roughness: 0.35, metalness: 0.1, emissive: 0x1a6a44, emissiveIntensity: 0.25 })
+        );
+        disc.position.set(x, 0.075, z);
+        disc.castShadow = true;
+        disc.receiveShadow = true;
+        chordGroup.add(disc);
+
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(0.135, 0.018, 12, 32),
+          new THREE.MeshStandardMaterial({ color: 0xeafff3, roughness: 0.4, metalness: 0.2 })
+        );
+        ring.rotation.x = Math.PI / 2;
+        ring.position.set(x, 0.092, z);
+        chordGroup.add(ring);
+
+        const label = makeTextSprite(String(p.finger), { color: '#ffffff', fontSize: 52, fontWeight: '800', scale: 0.28 });
+        label.position.set(x, 0.30, z);
+        chordGroup.add(label);
+
+        const lineGeo = new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(x, 0.10, z),
+          new THREE.Vector3(x, 0.22, z),
+        ]);
+        const lineMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35 });
+        chordGroup.add(new THREE.Line(lineGeo, lineMat));
+      }
+    }
+
+    function showChord(index) {
+      currentChord = (index + chords.length) % chords.length;
+      const chord = chords[currentChord];
+
+      // Clear previous
+      while (chordGroup.children.length > 0) {
+        const child = chordGroup.children[0];
+        chordGroup.remove(child);
+        disposeObject(child);
+      }
+
+      buildHand(chord);
+      buildMarkers(chord);
+
+      document.getElementById('chordLabel').textContent = `${chord.name} (${chord.shape})`;
+      document.getElementById('chordCount').textContent = `${currentChord + 1} / ${chords.length}`;
+      const placementText = chord.placements
+        .map(p => `finger ${p.finger} (${p.name}) → string ${tuning[p.stringIndex]} fret ${p.fret}`)
+        .join('; ');
+      document.getElementById('meta').innerHTML = `<strong>${chord.name}</strong> · shape <code>${chord.shape}</code> · ${placementText}.`;
+    }
+
+    document.getElementById('prev').addEventListener('click', () => showChord(currentChord - 1));
+    document.getElementById('next').addEventListener('click', () => showChord(currentChord + 1));
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') showChord(currentChord + 1);
+      if (e.key === 'ArrowLeft') showChord(currentChord - 1);
+    });
+
+    showChord(0);
+
+    // --- Render loop --------------------------------------------------------
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
