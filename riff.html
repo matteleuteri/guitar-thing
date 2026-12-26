@@ -55,9 +55,9 @@
           </div>
         </div>
         <p class="muted riff-drag-hint">
-          Drag a chord region to another bar (its old bar becomes a <code>-</code> rest), drag a note region to
-          another string or column, or click any string lane to type a fret number at that beat — the notation
-          rewrites itself.
+          Drag a chord region to another bar (its old bar becomes a <code>-</code> rest), drag a note to another
+          string/column, or drag a chord chip/diagram from the <strong>Chords</strong> panel below onto a bar to place it.
+          Click any string lane to type a fret number — the notation rewrites itself.
         </p>
         <div id="riff-output"></div>
       </section>
@@ -89,6 +89,7 @@
             />
             <button id="chord-add-btn" type="button" title="Pick a chord from a grid instead of typing it">+</button>
           </div>
+          <p class="muted riff-hint" style="margin:.35rem 0 0">Drag a chord chip onto a bar in the track to place it. You can also drag the voicing diagram below onto a bar.</p>
           <div id="chord-palette" hidden>
             <div id="chord-palette-roots" class="chord-palette-row"></div>
             <div id="chord-palette-quals" class="chord-palette-row"></div>

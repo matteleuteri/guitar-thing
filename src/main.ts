@@ -519,6 +519,12 @@ document.addEventListener("DOMContentLoaded", () => {
     renderLegend(params.pitchClasses);
 
     if (params.pitchClasses.length < 2) {
+      // Still show positions for 0/1 notes; only chord voicings need 2+.
+      if (isPiano) {
+        posBoard.replaceChildren(renderPiano(params.pianoLow, params.pianoHigh, params.pitchClasses, nameOf));
+      } else {
+        posBoard.replaceChildren(renderPositions(params.tuning, params.pitchClasses, params.fretCount, nameOf));
+      }
       chordSummary.textContent = "(need at least 2 notes for chords)";
       return;
     }

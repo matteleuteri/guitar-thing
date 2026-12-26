@@ -70,6 +70,10 @@ const tabs = document.getElementById("voicing-tabs") as HTMLDivElement;
 const picker = document.getElementById("voicing-picker") as HTMLDivElement;
 const voicingSummary = document.getElementById("voicing-summary") as HTMLSpanElement;
 const trackEl = document.getElementById("track") as HTMLDivElement;
+const trackSection = document.getElementById("track-section") as HTMLElement;
+// Keep the track visible while dragging a chord/note from the panels below.
+document.addEventListener("dragstart", () => trackSection.classList.add("is-dragging"));
+document.addEventListener("dragend", () => trackSection.classList.remove("is-dragging"));
 const chordChips = document.getElementById("chord-chips") as HTMLDivElement;
 const chordAddInput = document.getElementById("chord-add") as HTMLInputElement;
 
@@ -467,11 +471,15 @@ function renderBuilders(): void {
     ...addedChords.map((entry) => {
       const chip = el("button", "builder-chip builder-chord is-pending", `${entry.name} · to add`) as HTMLButtonElement;
       chip.type = "button";
-      chip.title = `Drag ${entry.name} onto a bar in the track (drags with the voicing you previewed for it)`;
+      chip.title = `Drag ${entry.name} onto a bar in the track`;
+      const shape =
+        pending?.key === entry.key && pendingBrowse !== null
+          ? pendingBrowse
+          : (preview.get(entry.key) ?? null);
       makeDraggable<DragPayload>(chip, {
         kind: "new-chord",
         name: entry.name,
-        shape: preview.get(entry.key) ?? null,
+        shape,
         key: entry.key,
       });
       return chip;
@@ -792,13 +800,9 @@ function renderVoicingPicker() {
         });
     });
 
-    const useButton = el(
-      "button",
-      "voicing-use",
-      pendingBrowse !== null && pendingBrowse !== committed ? `Use this (${current.shape})` : "Use for the drop",
-    ) as HTMLButtonElement;
+    const useButton = el("button", "voicing-use", "Set shape for drag") as HTMLButtonElement;
     useButton.type = "button";
-    useButton.title = "The next chip drop pins this shape";
+    useButton.title = "Make the chip drag use this shape (you can also drag the diagram directly)";
     useButton.disabled = pendingBrowse === null || pendingBrowse === committed;
     useButton.addEventListener("click", () => {
       if (current) preview.set(pending!.key, current.shape);
@@ -813,6 +817,24 @@ function renderVoicingPicker() {
           .join(" ")
       : "";
 
+    const diagram = current
+      ? (() => {
+          const wrap = el("div", "voicing-drag-card");
+          wrap.append(
+            renderChordDiagram({ frets: current.frets }, readTuning(), noteName, 0),
+            el("div", "voicing-drag-label", "Drag to a bar ↕"),
+          );
+          makeDraggable<DragPayload>(wrap, {
+            kind: "new-chord",
+            name: pending!.name,
+            shape: current.shape,
+            key: pending!.key,
+          });
+          wrap.title = `Drag this ${pending!.name} (${current.shape}) onto a bar in the track`;
+          return wrap;
+        })()
+      : null;
+
     picker.replaceChildren(
       el("div", "voicing-head", `${pending.name} · ${list.length} voicings · not yet on the track`),
       el("div", "voicing-shape", current?.shape ?? ""),
@@ -822,15 +844,13 @@ function renderVoicingPicker() {
         controls.append(prevButton, nextButton, useButton, hear);
         return controls;
       })(),
-      ...(current
-        ? [renderChordDiagram({ frets: current.frets }, readTuning(), noteName, 0)]
-        : []),
+      ...(diagram ? [diagram] : []),
       el(
         "p",
         "muted riff-hint",
         pendingBrowse === null && committed !== undefined && committed === current.shape
-          ? `"${pending.name}" will land with this shape pinned when you drag its chip onto a bar.`
-          : `Previewing — click "Use for the drop" to make this the shape the chip drops with.`,
+          ? `"${pending.name}" is ready — drag the diagram (or its chip) onto a bar to place it.`
+          : `Previewing ${current?.shape ?? ""}. Drag the diagram onto a bar to place it, or click "Set shape for drag" to pin this shape to the chip.`,
       ),
     );
     voicingSummary.textContent = `· ${pending.name} waiting to be placed`;
@@ -892,7 +912,7 @@ function renderVoicingPicker() {
   // with a shape the ear hasn't approved. It is disabled only when there
   // is nothing SO DIFFERENT to pin (no preview, or the preview is the
   // pinned/auto shape already).
-  const useButton = el("button", "voicing-use", previewed !== undefined && previewed !== view.shape ? `Use this (${current.shape})` : "Use this") as HTMLButtonElement;
+  const useButton = el("button", "voicing-use", "Pin this shape") as HTMLButtonElement;
   useButton.type = "button";
   useButton.disabled = previewed === undefined || previewed === view.shape;
   useButton.title = "Pin this exact shape for this chord; other chords re-optimize around it";
@@ -903,7 +923,7 @@ function renderVoicingPicker() {
     render();
   });
 
-  const autoButton = el("button", "voicing-auto", view.pinned || previewed !== undefined ? "Auto (unpin/unpreview)" : "Auto") as HTMLButtonElement;
+  const autoButton = el("button", "voicing-auto", "Auto") as HTMLButtonElement;
   autoButton.type = "button";
   autoButton.disabled = !view.pinned && previewed === undefined;
   autoButton.title = "Hand this chord back to the voicing search";
@@ -947,13 +967,28 @@ function renderVoicingPicker() {
   const controls = el("div", "voicing-controls");
   controls.append(prevButton, nextButton, bestButton, useButton, autoButton, playButtonOne);
 
+  const diagram = (() => {
+    const wrap = el("div", "voicing-drag-card");
+    wrap.append(
+      renderChordDiagram({ frets: current.frets }, readTuning(), noteName, focusIndex + 1),
+      el("div", "voicing-drag-label", "Drag to a bar ↕"),
+    );
+    makeDraggable<DragPayload>(wrap, {
+      kind: "new-chord",
+      name: view.event.label,
+      shape: current.shape,
+    });
+    wrap.title = `Drag this ${view.event.label} (${current.shape}) onto a bar to place a copy`;
+    return wrap;
+  })();
+
   picker.replaceChildren(
     head,
     el("div", "voicing-shape", current.shape),
     el("div", "voicing-notes", `${chordName(view.event.chord!.pitchClasses).primary} · ${notes}`),
     controls,
-    renderChordDiagram({ frets: current.frets }, readTuning(), noteName, focusIndex + 1),
-    el("p", "muted riff-hint", hint),
+    diagram,
+    el("p", "muted riff-hint", hint + " Drag the diagram onto a bar to place this shape as a copy."),
   );
 }
 

@@ -696,6 +696,42 @@ throws(() => parseRiff("wibble 5", riffOpts), "directive: misspelled keyword thr
     // panels at the same id, so the Tab panel was always empty).
     check(!/id="tab-editor"/.test(riffPage), "the redundant click-grid tab editor is gone from riff.html");
   }
+  // ---- Drag/drop wiring: placing chords on the track must be discoverable. ----
+  {
+    const riffMain = await readFile(new URL("../src/riff-main.ts", import.meta.url), "utf8");
+    const trackSrc = await readFile(new URL("../src/track.ts", import.meta.url), "utf8");
+    check(
+      /makeDraggable/.test(riffMain) && /kind:\s*"new-chord"/.test(riffMain),
+      "riff builder creates draggable chord chips (new-chord payload)",
+    );
+    check(
+      /voicing-drag-card/.test(riffMain) && /Drag to a bar/.test(riffMain),
+      "voicing picker renders a draggable diagram card for placing a chord on the track",
+    );
+    check(
+      /onAddChord/.test(riffMain) && /onMoveChord/.test(riffMain) && /onMoveNote/.test(riffMain),
+      "riff builder wires track drag-and-drop handlers (add/move chord, move note)",
+    );
+    check(
+      /makeDropZone/.test(trackSrc) && /track-drop/.test(trackSrc),
+      "track renders drop zones with a drop indicator",
+    );
+    check(
+      /drag a chord chip\/diagram from the .*Chords.* panel below onto a bar/.test(riffPage),
+      "track hint tells the user they can drag a chord from the Chords panel onto a bar",
+    );
+  }
+
+  // ---- Finder: removing notes must update the fretboard. ----
+  {
+    const mainSrc = await readFile(new URL("../src/main.ts", import.meta.url), "utf8");
+    const lt2 = mainSrc.match(/pitchClasses\.length < 2[\s\S]*?return;/);
+    check(
+      lt2 !== null && /posBoard\.replaceChildren/.test(lt2[0]) && /renderPositions/.test(lt2[0]),
+      "finder renders the fretboard when fewer than 2 notes remain (removing notes must not leave stale positions)",
+    );
+  }
+
   if (shipped) {
     const text = shipped[1].replace(/^\s*\n/, "").replace(/\s+$/, "");
     try {
