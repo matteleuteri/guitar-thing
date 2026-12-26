@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>3D fretboard hand MVP — C major</title>
+  <title>Chord fingering hand — guitar-thing</title>
   <style>
     :root {
       --bg: #14171c;
@@ -48,8 +48,11 @@
   </style>
 </head>
 <body>
-  <h1>3D fretboard hand MVP</h1>
-  <p>Single-chord proof: C major (open <code>x32010</code>) in standard tuning. Drag to orbit, scroll to zoom, right-drag to pan.</p>
+  <h1>Chord fingering hand</h1>
+  <p>
+    3D view of a left hand fretting chord shapes on the neck (16 chords). Drag to orbit, scroll to zoom, right-drag to pan.
+    <a href="./index.html" style="color:#93a3b4;">← Note/Chord Finder</a>
+  </p>
 
   <div class="wrap">
     <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap;">
@@ -58,7 +61,9 @@
       <span id="chordLabel" style="color:#e6ecf3;font-weight:600;margin-left:8px;"></span>
       <span id="chordCount" style="color:#93a3b4;font-size:13px;"></span>
     </div>
-    <div id="scene"></div>
+    <div id="scene">
+      <div id="load-error" style="display:none;padding:18px;color:#f3b6b6;font:13px/1.5 ui-monospace,monospace;white-space:pre-wrap;"></div>
+    </div>
     <div class="legend">
       <span><span class="swatch" style="background:#f2c14e"></span>yellow hand</span>
       <span><span class="swatch" style="background:#2ea86a"></span>finger placement</span>
@@ -68,6 +73,17 @@
     <div class="meta" id="meta"></div>
     <div class="hint">3D prototype (Three.js). The hand is a stylized procedural model posed for this chord; finger segments are separate objects so they can be animated later.</div>
   </div>
+
+  <script>
+    window.addEventListener('error', function (e) {
+      var el = document.getElementById('load-error');
+      if (el) { el.style.display = 'block'; el.textContent = 'Could not render the 3D view.\n' + (e.message || 'Module load failed') + '\n\nOpen the browser console for details.'; }
+    });
+    window.addEventListener('unhandledrejection', function (e) {
+      var el = document.getElementById('load-error');
+      if (el) { var msg = (e.reason && e.reason.message) || String(e.reason || 'Module load failed'); el.style.display = 'block'; el.textContent = 'Could not render the 3D view.\n' + msg + '\n\nOpen the browser console for details.'; }
+    });
+  </script>
 
   <script type="importmap">
     {

@@ -757,11 +757,12 @@ unrelated paths).
   the *previous* branch's build being served and tested. The stamp is compared
   against `/__git` so the ear-check page can shout "STALE BUILD" instead of
   letting you judge the wrong code. `npm run here` does the same check in a terminal.
-- `debug/fret-hand.html` + `docs/chord-fingering-transitions.md` — standalone
-  3D fret-hand debug MVP (Three.js, asset-free procedural hand, 16 chords with
-  M/R/P variations) and the transition-animation design doc. **Pose invariant
-  (Dec 2026):** every finger's MCP/PIP/DIP/tip interpolate linearly from MCP to
-  tip in XZ (only Y arches), so a finger bends in ONE vertical plane; unused
+- `fret-hand.html` + `docs/chord-fingering-transitions.md` — standalone 3D
+  fret-hand page (Three.js, asset-free procedural hand, 16 chords with M/R/P
+  variations) and the transition-animation design doc. Served as a normal page
+  (linked from the other pages), not under `debug/`. **Pose invariant (Dec
+  2026):** every finger's MCP/PIP/DIP/tip interpolate linearly from MCP to tip
+  in XZ (only Y arches), so a finger bends in ONE vertical plane; unused
   fingers use the same planar construction and translate WHOLE in Z to clear
   fretted neighbors. Do not nudge individual PIP/DIP joints sideways — the old
   `poseFinger` XZ interpolation mismatch plus per-joint separation nudges

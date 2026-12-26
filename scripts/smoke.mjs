@@ -621,8 +621,8 @@ throws(() => parseRiff("wibble 5", riffOpts), "directive: misspelled keyword thr
   // is a 404 on the live site and nothing local would ever notice.
   const workflow = await readFile(new URL("../.github/workflows/pages.yml", import.meta.url), "utf8");
   check(
-    /cp index\.html riff\.html tuner\.html style\.css _site\//.test(workflow),
-    "the Pages workflow copies riff.html and tuner.html (otherwise they 404 live)",
+    /cp index\.html riff\.html tuner\.html fret-hand\.html style\.css _site\//.test(workflow),
+    "the Pages workflow copies riff.html, tuner.html, and fret-hand.html (otherwise they 404 live)",
   );
 
   // ---- The Note Identifier page (tuner.html). ----
@@ -639,6 +639,30 @@ throws(() => parseRiff("wibble 5", riffOpts), "directive: misspelled keyword thr
     check(
       /href="\.\/tuner\.html"/.test(index) && /href="\.\/tuner\.html"/.test(riffPage),
       "both existing pages link to the Note Identifier",
+    );
+  }
+
+  // ---- The 3D fret-hand page (fret-hand.html). ----
+  {
+    const fretHand = await readFile(new URL("../fret-hand.html", import.meta.url), "utf8");
+    const tunerPage = await readFile(new URL("../tuner.html", import.meta.url), "utf8");
+    check(
+      /type="importmap"/.test(fretHand) && /from 'three'/.test(fretHand),
+      "fret-hand.html loads three.js via an importmap module",
+    );
+    check(
+      /id="scene"/.test(fretHand) && /id="chordLabel"/.test(fretHand),
+      "fret-hand.html has the scene mount and chord readout",
+    );
+    check(
+      /href="\.\/index\.html"/.test(fretHand),
+      "fret-hand.html links back to the finder (root-relative, not debug/)",
+    );
+    check(
+      /href="\.\/fret-hand\.html"/.test(index) &&
+        /href="\.\/fret-hand\.html"/.test(riffPage) &&
+        /href="\.\/fret-hand\.html"/.test(tunerPage),
+      "index, riff, and tuner pages link to the fingering hand page",
     );
   }
 

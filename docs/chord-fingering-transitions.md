@@ -91,7 +91,7 @@ how every player moves.
 
 ## Current MVP (debug)
 
-`debug/fret-hand.html` is a standalone 3D prototype (Three.js, served over HTTP;
+`fret-hand.html` is a standalone 3D prototype (Three.js, served over HTTP;
 no build step) that renders a fretboard and a procedural yellow hand for a single
 selected chord.
 
