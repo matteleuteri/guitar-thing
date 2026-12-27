@@ -757,17 +757,32 @@ unrelated paths).
   the *previous* branch's build being served and tested. The stamp is compared
   against `/__git` so the ear-check page can shout "STALE BUILD" instead of
   letting you judge the wrong code. `npm run here` does the same check in a terminal.
-- `fret-hand.html` + `docs/chord-fingering-transitions.md` — standalone 3D
-  fret-hand page (Three.js, asset-free procedural hand, 16 chords with M/R/P
-  variations) and the transition-animation design doc. Served as a normal page
-  (linked from the other pages), not under `debug/`. **Pose invariant (Dec
-  2026):** every finger's MCP/PIP/DIP/tip interpolate linearly from MCP to tip
-  in XZ (only Y arches), so a finger bends in ONE vertical plane; unused
-  fingers use the same planar construction and translate WHOLE in Z to clear
-  fretted neighbors. Do not nudge individual PIP/DIP joints sideways — the old
-  `poseFinger` XZ interpolation mismatch plus per-joint separation nudges
-  caused repeated user-reported left/right finger bends (83–94° at PIP). Details
-  in the doc's "Current MVP (debug)" section.
+- `fret-hand.html` + `hand/` + `docs/finger-skeleton-model.md` +
+  `docs/chord-fingering-transitions.md` — standalone 3D fret-hand page (17 chord
+  shapes with M/R/P variations plus F major barre), now a thin shell loading the
+  Rust/WASM engine in `hand/` and a WebGL2 viewer (`hand/web/viewer.js`). `hand/`
+  is a Cargo workspace: `hand-core` (pure Rust: fixed-length skeleton, planar IK,
+  whole-hand accommodation, procedural meshes, GLB export) and `hand-web`
+  (wasm-bindgen API). Rebuild the committed pkg after Rust changes with
+  `cd hand && cargo test && cargo build -p hand-web --target wasm32-unknown-unknown --release && wasm-bindgen --target web --out-dir web/pkg target/wasm32-unknown-unknown/release/hand_web.wasm` (requires rustup + wasm32 target + wasm-bindgen-cli; `hand/target/` is gitignored).
+  Pages copies `hand/web` to `_site/hand/`; the repo ships the built pkg so CI
+  needs no Rust toolchain. User's choice (Dec 2026): keep the lean asset-free
+  WebGL2 viewer, do not add Three.js or a Rust rendering crate. **Pose invariant (Dec 2026):** phalanx lengths are
+  FIXED constants (`FINGER_LENGTHS`, `THUMB_LENGTHS` in
+  `hand/crates/hand-core/src/skeleton.rs`); posing changes joint angles/dirs
+  only, never bone lengths, and the whole hand moves (`hand_offset`) to reach a
+  stretch. Every non-barre finger bends in ONE vertical plane (no sideways PIP
+  or DIP nudges — that caused repeated user-reported left/right bends); unused
+  fingers stand almost vertically in a plane edge-on to the default camera
+  (no left/right lean) pointing toward the palm, with near-vertical angles
+  decreasing slightly for a tiny inward tip bend, and translate WHOLE in Z with
+  a small total cap (±0.12) to clear neighbors (a downward hook through the
+  fretboard was the Oct 2026 "bent awkwardly" regression).
+  The thumb is non-planar: three fixed 3D unit `dirs` on `THUMB_LENGTHS`;
+  `OPEN_THUMB_SEGMENTS` reproduce the last pushed version's open-thumb joints
+  exactly at zero offset (the approved reference).
+  Barre F is the exception: a low-arch straight index across fret 1 plus a
+  behind-neck thumb. Details in `docs/finger-skeleton-model.md`.
 
 Runtime dependencies: **`smplr`** (the sampled-guitar engine, progress 21) —
 the app's first runtime dependency; the self-hosted kit is a plain asset.

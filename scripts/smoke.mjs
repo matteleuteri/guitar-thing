@@ -624,6 +624,10 @@ throws(() => parseRiff("wibble 5", riffOpts), "directive: misspelled keyword thr
     /cp index\.html riff\.html tuner\.html fret-hand\.html style\.css _site\//.test(workflow),
     "the Pages workflow copies riff.html, tuner.html, and fret-hand.html (otherwise they 404 live)",
   );
+  check(
+    /cp -r hand\/web _site\/hand\//.test(workflow),
+    "the Pages workflow copies hand/ (the Rust/WASM fret-hand runtime) or the live page 404s its viewer",
+  );
 
   // ---- The Note Identifier page (tuner.html). ----
   {
@@ -647,8 +651,8 @@ throws(() => parseRiff("wibble 5", riffOpts), "directive: misspelled keyword thr
     const fretHand = await readFile(new URL("../fret-hand.html", import.meta.url), "utf8");
     const tunerPage = await readFile(new URL("../tuner.html", import.meta.url), "utf8");
     check(
-      /type="importmap"/.test(fretHand) && /from 'three'/.test(fretHand),
-      "fret-hand.html loads three.js via an importmap module",
+      /src="\.\/hand\/web\/viewer\.js"/.test(fretHand) && /type="module"/.test(fretHand),
+      "fret-hand.html loads the Rust/WASM WebGL viewer module",
     );
     check(
       /id="scene"/.test(fretHand) && /id="chordLabel"/.test(fretHand),
@@ -664,6 +668,30 @@ throws(() => parseRiff("wibble 5", riffOpts), "directive: misspelled keyword thr
         /href="\.\/fret-hand\.html"/.test(tunerPage),
       "index, riff, and tuner pages link to the fingering hand page",
     );
+    // The viewer imports the generated wasm-bindgen pkg; both must be present.
+    const viewer = await readFile(new URL("../hand/web/viewer.js", import.meta.url), "utf8");
+    check(/from '\.\/pkg\/hand_web\.js'/.test(viewer), "hand/web/viewer.js imports the wasm-bindgen pkg");
+    const pkgJs = await readFile(new URL("../hand/web/pkg/hand_web.js", import.meta.url), "utf8");
+    check(/export/.test(pkgJs), "hand/web/pkg/hand_web.js exists (built wasm-bindgen output)");
+    // Exercise the shipped wasm engine: every chord yields a finite scene, labels and GLB.
+    const wasm = await readFile(new URL("../hand/web/pkg/hand_web_bg.wasm", import.meta.url));
+    const wasmApi = await import("../hand/web/pkg/hand_web.js");
+    await wasmApi.default({ module_or_path: wasm });
+    const n = wasmApi.chord_count();
+    check(n === 17, "the hand engine ships 17 chords (8 base + 8 M/R/P + F barre)");
+    let finite = true;
+    for (let i = 0; i < n; i++) {
+      const scene = new wasmApi.HandScene(i);
+      for (let m = 0; m < scene.mesh_count(); m++) {
+        for (const v of scene.mesh_positions(m)) { if (!Number.isFinite(v)) finite = false; }
+      }
+      scene.free();
+      const glb = wasmApi.chord_glb(i);
+      if (String.fromCharCode(...glb.slice(0, 4)) !== "glTF") finite = false;
+      if (JSON.parse(wasmApi.chord_labels_json(i)).length === 0) finite = false;
+    }
+    check(finite, "every hand scene has finite vertices, labels and a valid GLB header");
+    check(/barre strings/.test(wasmApi.chord_placements_text(n - 1)), "the last chord is the F barre");
   }
 
   // ---- The tool tab strip (Chords / Text / Settings). ----
