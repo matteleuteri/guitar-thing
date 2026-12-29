@@ -135,8 +135,9 @@ barres while the thumb presses the back of the neck. The code models this with
 `hand_offset`. The barre index solves with `arch = 0.15` and a target at the
 bass end of the barre (`pose_hand`), so it lies mostly straight/flat across the
 fret while the other fingers arch onto frets 2-3. Bone lengths stay fixed.
-`barre_shapes_spell_their_chords` checks Fm (`133111`), Bb (`x13331`) and Bbm
-(`x13321`) against their pitch classes.
+`barre_shapes_spell_their_chords` checks Fm (`133111`), Bb (`x13331`), Bbm
+(`x13321`), Bb7 (`x13131`), Bbm7 (`x13121`) and Bbmaj7 (`x13231`) against
+their pitch classes.
 
 ## Why earlier attempts regressed
 
