@@ -303,11 +303,11 @@ const BB7: Chord = Chord {
     frets: [None, Some(1), Some(3), Some(1), Some(3), Some(1)],
     hand_offset: Vec3::ZERO,
     barre: true,
-    // A-shape dominant 7 barre: index barres, middle on D3, ring on B3.
+    // A-shape dominant 7 barre: index barres, ring on D3, pinky on B3.
     placements: &[
         Placement::barre(1, 1, 1, 5),
-        Placement::simple(2, 3, 2),
-        Placement::simple(4, 3, 3),
+        Placement::simple(2, 3, 3),
+        Placement::simple(4, 3, 4),
     ],
 };
 
@@ -394,5 +394,23 @@ mod tests {
             assert!(pcs.iter().all(|pc| found.contains(pc)),
                 "{} shape {} spells {:?}, expected {:?}", name, chord.shape, found, pcs);
         }
+    }
+
+    #[test]
+    fn a_shape_chords_use_the_expected_fingers() {
+        let finger_at = |name: &str, string_index: usize, fret: usize| -> usize {
+            let chord = CHORDS.iter().find(|c| c.name == name).unwrap();
+            chord.placements.iter()
+                .find(|p| p.string_index == string_index && p.fret == fret
+                    && p.barre_to_string_index.is_none())
+                .map(|p| p.finger)
+                .unwrap_or(0)
+        };
+        assert_eq!(finger_at("Bb minor", 4, 2), 2, "Bbm B2 should be middle");
+        assert_eq!(finger_at("Bb7", 2, 3), 3, "Bb7 D3 should be ring");
+        assert_eq!(finger_at("Bb7", 4, 3), 4, "Bb7 B3 should be pinky");
+        assert_eq!(finger_at("Bbm7", 4, 2), 2, "Bbm7 B2 should be middle");
+        assert_eq!(finger_at("Bbmaj7", 3, 2), 2, "Bbmaj7 G2 should be middle");
+        assert_eq!(finger_at("Bbmaj7", 4, 3), 4, "Bbmaj7 B3 should be pinky");
     }
 }
