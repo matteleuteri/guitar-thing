@@ -146,14 +146,6 @@ pub const OPEN_THUMB_SEGMENTS: [Vec3; 3] = [
     Vec3::new(0.20, 0.50, 0.50),
 ];
 
-/// Barre thumb: wraps around the bass side of the neck and presses behind
-/// fret 1, opposite the barre index. Includes F major's whole-hand offset.
-const BARRE_THUMB_DIRS: [Vec3; 3] = [
-    Vec3::new(-0.90183227, -0.01199777, 0.43191967),
-    Vec3::new(-0.24710245, 0.32913646, -0.91137784),
-    Vec3::new(0.91703760, -0.13000533, -0.37701546),
-];
-
 pub fn open_thumb_pose(hand_offset: Vec3) -> ThumbPose {
     ThumbPose {
         cmc: THUMB_CMC.add(hand_offset),
@@ -165,16 +157,60 @@ pub fn open_thumb_pose(hand_offset: Vec3) -> ThumbPose {
     }
 }
 
-/// Barre thumb: stays behind the neck, pressing opposite the barre index.
-pub fn barre_thumb_pose(hand_offset: Vec3) -> ThumbPose {
-    ThumbPose {
-        cmc: THUMB_CMC.add(hand_offset),
-        dirs: [
-            BARRE_THUMB_DIRS[0].normalize(),
-            BARRE_THUMB_DIRS[1].normalize(),
-            BARRE_THUMB_DIRS[2].normalize(),
-        ],
-    }
+/// Barre thumb: presses the back of the neck opposite the barring index.
+/// Barre chords use a fundamentally different wrist/hand position than open
+/// chords: the thumb clamps the middle of the neck back to provide counter-
+/// pressure while the index barres. We model that as a 3-segment fixed-length
+/// wrap from the (offset) CMC to a contact point on the neck back.
+pub fn barre_thumb_pose(hand_offset: Vec3, fret: usize) -> ThumbPose {
+    let cmc = THUMB_CMC.add(hand_offset);
+    let target = Vec3::new(-0.05, -0.44, fret_z(fret));
+    // Bend hint: wrap under the neck (downward, slightly toward bass/nut) so
+    // the thumb comes around the back rather than cutting through the neck.
+    let bend = Vec3::new(-0.2, -1.0, -0.3);
+    let dirs = solve_thumb_dirs(cmc, target, bend);
+    ThumbPose { cmc, dirs }
+}
+
+fn solve_thumb_dirs(cmc: Vec3, target: Vec3, bend: Vec3) -> [Vec3; 3] {
+    let to_t = target.sub(cmc);
+    let d = to_t.length().max(1e-5);
+    let total = THUMB_LENGTHS[0] + THUMB_LENGTHS[1] + THUMB_LENGTHS[2];
+    let target = if d > total * 0.98 {
+        cmc.add(to_t.scale((total * 0.98) / d))
+    } else {
+        target
+    };
+    let to_t = target.sub(cmc);
+    let dir = to_t.normalize();
+    // Bend direction, orthogonalized against dir.
+    let b = bend.sub(dir.scale(bend.dot(dir)));
+    let bl = b.length();
+    let b = if bl < 1e-6 { Vec3::new(0.0, 1.0, 0.0) } else { b.scale(1.0 / bl) };
+
+    // First segment: blend toward target with a downward wrap.
+    let alpha = 0.55;
+    let d1 = dir.scale(1.0 - alpha).add(b.scale(alpha)).normalize();
+    let p1 = cmc.add(d1.scale(THUMB_LENGTHS[0]));
+
+    // Remaining 2-link from p1 to target.
+    let rem = target.sub(p1);
+    let rd = rem.length().max(1e-5);
+    let l2 = THUMB_LENGTHS[1];
+    let l3 = THUMB_LENGTHS[2];
+    let rd2 = rd.clamp((l2 - l3).abs() + 1e-4, l2 + l3 - 1e-4);
+    let rem = rem.scale(rd2 / rd);
+    let rem_dir = rem.normalize();
+    let b2 = b.sub(rem_dir.scale(b.dot(rem_dir)));
+    let b2l = b2.length();
+    let b2 = if b2l < 1e-6 { Vec3::new(0.0, 1.0, 0.0) } else { b2.scale(1.0 / b2l) };
+    let cos_a = ((l2 * l2 + rd2 * rd2 - l3 * l3) / (2.0 * l2 * rd2)).clamp(-1.0, 1.0);
+    let sin_a = (1.0 - cos_a * cos_a).max(0.0).sqrt();
+    let d2 = rem_dir.scale(cos_a).add(b2.scale(-sin_a)).normalize();
+    let p2 = p1.add(d2.scale(l2));
+    let p3_target = p1.add(rem);
+    let d3 = p3_target.sub(p2).normalize();
+    [d1, d2, d3]
 }
 
 #[cfg(test)]
@@ -190,7 +226,7 @@ mod tests {
     }
     #[test]
     fn thumb_joints_have_fixed_lengths() {
-        for pose in [open_thumb_pose(Vec3::ZERO), barre_thumb_pose(Vec3::ZERO)] {
+        for pose in [open_thumb_pose(Vec3::ZERO), barre_thumb_pose(Vec3::ZERO, 1)] {
             let j = pose.joints();
             for i in 0..3 {
                 assert!((j[i + 1].sub(j[i]).length() - THUMB_LENGTHS[i]).abs() < 1e-5);
@@ -213,6 +249,28 @@ mod tests {
         for i in 0..4 {
             assert!(j[i].sub(expected[i]).length() < 1e-4,
                 "open thumb joint {} = {:?}, expected {:?}", i, j[i], expected[i]);
+        }
+    }
+
+    #[test]
+    fn barre_thumb_presses_behind_neck() {
+        // Barre thumb must clamp the back of the neck (y below board, near neck
+        // center x, near the barred fret) — not float off to the side.
+        for (name, offset, fret) in [
+            ("F", Vec3::new(-0.35, 0.08, -0.10), 1usize),
+            ("Bb", Vec3::ZERO, 1usize),
+        ] {
+            let pose = barre_thumb_pose(offset, fret);
+            let j = pose.joints();
+            let tip = j[3];
+            assert!(tip.y < -0.25 && tip.y > -0.75,
+                "{name} barre thumb tip not behind neck (y): {tip:?}");
+            assert!(tip.x > -0.8 && tip.x < 0.6,
+                "{name} barre thumb tip x out of neck range: {tip:?}");
+            assert!((tip.z - fret_z(fret)).abs() < 0.8,
+                "{name} barre thumb tip not near fret {fret}: {tip:?}");
+            // The thumb should approach from below/behind, not from above the board.
+            assert!(j[1].y < 0.0, "{name} barre thumb joint 1 above board: {:?}", j[1]);
         }
     }
 

@@ -1,9 +1,10 @@
-//! Chord catalogue: the 17 shapes from the fret-hand page.
+//! Chord catalogue: the 17 shapes from the fret-hand page plus 3 barre chords.
 //!
 //! Each chord is a name, a 6-string shape (low E to high e), the frets used for
 //! marker display, and the finger placements the solver poses. `hand_offset` is a
 //! whole-hand translation applied to MCPs/palm/wrist/thumb together (zero for the
-//! open chords, non-zero for the F barre so the index can lay across the fret).
+//! open chords and the A-root barres, non-zero for the E-root F barres so the
+//! index can lay across the fret).
 
 use crate::ik::Placement;
 use crate::math::Vec3;
@@ -249,6 +250,53 @@ const F_MAJOR: Chord = Chord {
     ],
 };
 
+const F_MINOR: Chord = Chord {
+    name: "F minor",
+    shape: "133111",
+    frets: [Some(1), Some(3), Some(3), Some(1), Some(1), Some(1)],
+    // Same whole-hand accommodation as F major: the index barres fret 1 across
+    // all six strings, middle/ring take C (A3) and F (D3), pinky stays lifted.
+    hand_offset: F_MAJOR.hand_offset,
+    barre: true,
+    placements: &[
+        Placement::barre(0, 1, 1, 5),
+        Placement::simple(1, 3, 2),
+        Placement::simple(2, 3, 3),
+    ],
+};
+
+const BB_MAJOR: Chord = Chord {
+    name: "Bb major",
+    shape: "x13331",
+    frets: [None, Some(1), Some(3), Some(3), Some(3), Some(1)],
+    // A-root barre: index covers A..high e at fret 1; fixed-length fingers
+    // reach frets 2-3 with the hand at its base position.
+    hand_offset: Vec3::ZERO,
+    barre: true,
+    placements: &[
+        Placement::barre(1, 1, 1, 5),
+        Placement::simple(2, 3, 2),
+        Placement::simple(3, 3, 3),
+        Placement::simple(4, 3, 4),
+    ],
+};
+
+const BB_MINOR: Chord = Chord {
+    name: "Bb minor",
+    shape: "x13321",
+    frets: [None, Some(1), Some(3), Some(3), Some(2), Some(1)],
+    hand_offset: Vec3::ZERO,
+    barre: true,
+    // A-minor barre shape: index barres, middle presses B string 2nd fret,
+    // ring presses D string 3rd, pinky presses G string 3rd.
+    placements: &[
+        Placement::barre(1, 1, 1, 5),
+        Placement::simple(2, 3, 3),
+        Placement::simple(3, 3, 4),
+        Placement::simple(4, 2, 2),
+    ],
+};
+
 pub const CHORDS: &[Chord] = &[
     C_MAJOR,
     G_MAJOR,
@@ -267,4 +315,35 @@ pub const CHORDS: &[Chord] = &[
     E_MINOR_MRP,
     D_MINOR_MRP,
     F_MAJOR,
+    F_MINOR,
+    BB_MAJOR,
+    BB_MINOR,
 ];
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn barre_shapes_spell_their_chords() {
+        let open_midi = [40, 45, 50, 55, 59, 64]; // E2 A2 D3 G3 B3 E4
+        let expected: [(&str, &[i32]); 3] = [
+            ("F minor", &[5, 8, 0]),     // F, Ab, C
+            ("Bb major", &[10, 2, 5]),   // Bb, D, F
+            ("Bb minor", &[10, 1, 5]),   // Bb, Db, F
+        ];
+        for (name, pcs) in expected {
+            let chord = CHORDS.iter().find(|c| c.name == name).unwrap();
+            let mut found: Vec<i32> = Vec::new();
+            for (s, fret) in chord.frets.iter().enumerate() {
+                if let Some(f) = fret {
+                    let pc = (open_midi[s] + *f as i32) % 12;
+                    if !found.contains(&pc) { found.push(pc); }
+                }
+            }
+            assert_eq!(found.len(), pcs.len(), "{} has {} pitch classes", name, found.len());
+            assert!(pcs.iter().all(|pc| found.contains(pc)),
+                "{} shape {} spells {:?}, expected {:?}", name, chord.shape, found, pcs);
+        }
+    }
+}

@@ -758,8 +758,8 @@ unrelated paths).
   against `/__git` so the ear-check page can shout "STALE BUILD" instead of
   letting you judge the wrong code. `npm run here` does the same check in a terminal.
 - `fret-hand.html` + `hand/` + `docs/finger-skeleton-model.md` +
-  `docs/chord-fingering-transitions.md` — standalone 3D fret-hand page (17 chord
-  shapes with M/R/P variations plus F major barre), now a thin shell loading the
+  `docs/chord-fingering-transitions.md` — standalone 3D fret-hand page (20 chord
+  shapes: 8 open + 8 M/R/P + F/Fm/Bb/Bbm barres), now a thin shell loading the
   Rust/WASM engine in `hand/` and a WebGL2 viewer (`hand/web/viewer.js`). `hand/`
   is a Cargo workspace: `hand-core` (pure Rust: fixed-length skeleton, planar IK,
   whole-hand accommodation, procedural meshes, GLB export) and `hand-web`
@@ -781,8 +781,9 @@ unrelated paths).
   The thumb is non-planar: three fixed 3D unit `dirs` on `THUMB_LENGTHS`;
   `OPEN_THUMB_SEGMENTS` reproduce the last pushed version's open-thumb joints
   exactly at zero offset (the approved reference).
-  Barre F is the exception: a low-arch straight index across fret 1 plus a
-  behind-neck thumb. Details in `docs/finger-skeleton-model.md`.
+  Barre chords are the exception: a low-arch straight index across fret 1, a
+  thumb that clamps the back of the neck (counter-pressure), and a lowered
+  wrist/hand position (`barre: true`). Details in `docs/finger-skeleton-model.md`.
 
 Runtime dependencies: **`smplr`** (the sampled-guitar engine, progress 21) —
 the app's first runtime dependency; the self-hosted kit is a plain asset.

@@ -141,7 +141,8 @@ pub fn pose_hand(
         fingers[idx] = solve_finger(mcp, target, lengths[idx], if barre && p.barre_to_string_index.is_some() { 0.15 } else { 0.80 });
     }
     separate_unused(&mut fingers);
-    let thumb = if barre { barre_thumb_pose(hand_offset) } else { open_thumb_pose(hand_offset) };
+    let barre_fret = placements.iter().find(|p| p.barre_to_string_index.is_some()).map(|p| p.fret).unwrap_or(1);
+    let thumb = if barre { barre_thumb_pose(hand_offset, barre_fret) } else { open_thumb_pose(hand_offset) };
     (fingers, thumb)
 }
 
@@ -221,11 +222,11 @@ mod tests {
     }
 
     #[test]
-    fn all_open_chord_tips_hit_their_frets_without_hand_offset() {
+    fn all_fretted_tips_hit_their_frets() {
         for chord in CHORDS {
-            if chord.barre { continue; }
-            let (fingers, _) = pose_hand(&chord.placements, Vec3::ZERO, false);
+            let (fingers, _) = pose_hand(&chord.placements, chord.hand_offset, chord.barre);
             for p in chord.placements {
+                if p.barre_to_string_index.is_some() { continue; }
                 let j = fingers[p.finger - 1].joints(FINGER_LENGTHS[p.finger - 1]);
                 let target = Vec3::new(string_x(p.string_index), PRESS_Y, fret_z(p.fret));
                 let err = j[3].sub(target).length();
@@ -246,14 +247,23 @@ mod tests {
     }
 
     #[test]
-    fn barre_index_is_mostly_straight_and_covers_all_strings() {
-        let f = CHORDS.iter().find(|c| c.name == "F major").unwrap();
-        let (fingers, _) = pose_hand(&f.placements, f.hand_offset, true);
-        let j = fingers[0].joints(FINGER_LENGTHS[0]);
-        // Index spans from high-e side past low E, staying near the fret line.
-        assert!(j[3].x < string_x(0), "barre tip did not reach low E: {:?}", j[3]);
-        assert!((j[1].z - fret_z(1)).abs() < 0.35 && (j[2].z - fret_z(1)).abs() < 0.15);
-        assert!(j[1].y < 0.65, "barre knuckle too high: {}", j[1].y);
+    fn barre_index_is_mostly_straight_and_covers_all_barre_strings() {
+        for chord in CHORDS.iter().filter(|c| c.barre) {
+            let (fingers, _) = pose_hand(&chord.placements, chord.hand_offset, true);
+            let j = fingers[0].joints(FINGER_LENGTHS[0]);
+            let barre = chord.placements.iter().find(|p| p.barre_to_string_index.is_some()).unwrap();
+            let lo = barre.string_index.min(barre.barre_to_string_index.unwrap());
+            let hi = barre.string_index.max(barre.barre_to_string_index.unwrap());
+            // Index runs from the high-e side past the bass end of the barre,
+            // staying near the fret line.
+            assert!(j[3].x < string_x(lo), "{} barre tip did not reach string {}: {:?}",
+                chord.name, lo, j[3]);
+            assert!(j[0].x > string_x(hi), "{} barre MCP not on high-e side", chord.name);
+            assert!((j[1].z - fret_z(barre.fret)).abs() < 0.35
+                && (j[2].z - fret_z(barre.fret)).abs() < 0.15,
+                "{} barre not near fret {}: {:?}", chord.name, barre.fret, j);
+            assert!(j[1].y < 0.65, "{} barre knuckle too high: {}", chord.name, j[1].y);
+        }
     }
 
     #[test]

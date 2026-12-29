@@ -93,7 +93,7 @@ through `mcp` and `target` (horizontal direction `dir` in XZ, Y is arch/curl):
    ≤ ~1.85 rad, DIP flexion ≤ ~1.35 rad, no hyperextension).
 
 `finger_pose_is_planar` asserts every PIP/DIP lies in that vertical plane for all
-17 chords; `all_chords_have_fixed_segment_lengths` asserts every segment equals
+20 chords; `all_chords_have_fixed_segment_lengths` asserts every segment equals
 its `FINGER_LENGTHS` / `THUMB_LENGTHS` entry.
 
 ### Whole-hand accommodation
@@ -102,8 +102,9 @@ When a target is out of reach, `solve_hand_offset` moves the entire hand (all
 MCPs, palm, wrist and thumb together) until every used finger is within 96% of
 its total length. Open chords need no offset (asserted by
 `open_chords_need_no_auto_hand_offset`), so their silhouettes match the approved
-shapes. F major carries an explicit `hand_offset: (-0.35, 0.08, -0.10)` so its
-index can barre fret 1 with fixed-length fingers.
+shapes. The low-E-rooted F major / F minor barres carry an explicit
+`hand_offset: (-0.35, 0.08, -0.10)` so the index can barre fret 1 with
+fixed-length fingers; the A-rooted Bb major / Bb minor barres need no offset.
 
 ### Unused fingers and thumb
 
@@ -121,14 +122,21 @@ index can barre fret 1 with fixed-length fingers.
   (`dirs`) applied to `THUMB_LENGTHS`. `open_thumb_pose` uses the normalized
   differences of the approved pushed joints, so at zero hand offset it
   reproduces those joints exactly (asserted by
-  `open_thumb_matches_approved_pushed_joints`). `barre_thumb_pose` wraps around
-  the bass side of the neck and presses behind fret 1 opposite the barre index.
+  `open_thumb_matches_approved_pushed_joints`). `barre_thumb_pose(fret)` solves
+  a fixed-length wrap from the CMC to a contact point on the back of the neck
+  at the barred fret, so the thumb clamps behind the neck (counter-pressure for
+  the barre) instead of resting along the side as in open chords.
 
 ### Barre handling
 
-The barre index solves with `arch = 0.15` and a target at the low-E end of the
-fret (`pose_hand`), so it lies mostly straight/flat across the fret while the
-other fingers arch onto frets 2-3. Bone lengths stay fixed.
+Barre chords use a different wrist/hand position than open chords: the index
+barres while the thumb presses the back of the neck. The code models this with
+`barre: true` (thumb-behind-neck pose + lowered wrist mesh) and a per-chord
+`hand_offset`. The barre index solves with `arch = 0.15` and a target at the
+bass end of the barre (`pose_hand`), so it lies mostly straight/flat across the
+fret while the other fingers arch onto frets 2-3. Bone lengths stay fixed.
+`barre_shapes_spell_their_chords` checks Fm (`133111`), Bb (`x13331`) and Bbm
+(`x13321`) against their pitch classes.
 
 ## Why earlier attempts regressed
 

@@ -300,27 +300,31 @@ fn add_thumb_mesh(scene: &mut Scene, joints: [Vec3; 4], name: &str) {
 pub fn build_hand(scene: &mut Scene, chord: &Chord) {
     let (fingers, thumb) = pose_hand(chord.placements, chord.hand_offset, chord.barre);
     let off = chord.hand_offset;
+    // Barre chords use a different wrist position: the wrist drops lower and the
+    // thumb clamps behind the neck (counter-pressure for the barre). Open chords
+    // keep a more relaxed wrist with the thumb resting over/along the neck side.
+    let wrist = if chord.barre { Vec3::new(-0.10, -0.20, -0.10) } else { Vec3::ZERO };
 
     // Palm
     let mut palm = Mesh::new("palm", COLOR_SKIN);
-    add_box(&mut palm, Vec3::new(0.85 + off.x, -1.15 + off.y, 1.75 + off.z), Vec3::new(2.5, 0.6, 2.0));
+    add_box(&mut palm, Vec3::new(0.85 + off.x + wrist.x * 0.5, -1.15 + off.y + wrist.y * 0.4, 1.75 + off.z + wrist.z * 0.5), Vec3::new(2.5, 0.6, 2.0));
     scene.push(palm);
 
     let mut palm_pad = Mesh::new("palm-pad", COLOR_SKIN);
-    add_ellipsoid(&mut palm_pad, Vec3::new(0.9 + off.x, -1.1 + off.y, 1.82 + off.z), Vec3::new(1.375, 0.462, 1.155), 16, 12);
+    add_ellipsoid(&mut palm_pad, Vec3::new(0.9 + off.x + wrist.x * 0.5, -1.1 + off.y + wrist.y * 0.4, 1.82 + off.z + wrist.z * 0.5), Vec3::new(1.375, 0.462, 1.155), 16, 12);
     scene.push(palm_pad);
 
     let mut palm_side = Mesh::new("palm-side", COLOR_SKIN);
-    add_ellipsoid(&mut palm_side, Vec3::new(1.45 + off.x, -0.9 + off.y, 1.65 + off.z), Vec3::new(0.765, 0.468, 1.125), 16, 12);
+    add_ellipsoid(&mut palm_side, Vec3::new(1.45 + off.x + wrist.x * 0.3, -0.9 + off.y + wrist.y * 0.3, 1.65 + off.z + wrist.z * 0.3), Vec3::new(0.765, 0.468, 1.125), 16, 12);
     scene.push(palm_side);
 
     // Wrist / forearm stub
-    let mut wrist = Mesh::new("wrist", COLOR_SKIN_DARK);
-    add_cylinder(&mut wrist,
-        Vec3::new(0.95 + off.x, -1.75 + off.y, 2.6 + off.z),
-        Vec3::new(0.95 + off.x, -1.75 + off.y, 4.1 + off.z),
+    let mut wrist_mesh = Mesh::new("wrist", COLOR_SKIN_DARK);
+    add_cylinder(&mut wrist_mesh,
+        Vec3::new(0.95 + off.x + wrist.x, -1.75 + off.y + wrist.y, 2.6 + off.z + wrist.z),
+        Vec3::new(0.95 + off.x + wrist.x, -1.75 + off.y + wrist.y, 4.1 + off.z + wrist.z),
         0.72, 0.8, 16, true);
-    scene.push(wrist);
+    scene.push(wrist_mesh);
 
     // Fingers
     let names = ["finger-1", "finger-2", "finger-3", "finger-4"];

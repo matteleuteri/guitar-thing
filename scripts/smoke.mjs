@@ -678,7 +678,7 @@ throws(() => parseRiff("wibble 5", riffOpts), "directive: misspelled keyword thr
     const wasmApi = await import("../hand/web/pkg/hand_web.js");
     await wasmApi.default({ module_or_path: wasm });
     const n = wasmApi.chord_count();
-    check(n === 17, "the hand engine ships 17 chords (8 base + 8 M/R/P + F barre)");
+    check(n === 20, "the hand engine ships 20 chords (8 base + 8 M/R/P + 4 barres)");
     let finite = true;
     for (let i = 0; i < n; i++) {
       const scene = new wasmApi.HandScene(i);
@@ -691,7 +691,14 @@ throws(() => parseRiff("wibble 5", riffOpts), "directive: misspelled keyword thr
       if (JSON.parse(wasmApi.chord_labels_json(i)).length === 0) finite = false;
     }
     check(finite, "every hand scene has finite vertices, labels and a valid GLB header");
-    check(/barre strings/.test(wasmApi.chord_placements_text(n - 1)), "the last chord is the F barre");
+    const barres = [];
+    for (let i = 0; i < n; i++) {
+      if (/barre strings/.test(wasmApi.chord_placements_text(i))) {
+        barres.push(`${wasmApi.chord_name(i)} ${wasmApi.chord_shape(i)}`);
+      }
+    }
+    check(barres.join(" | ") === "F major 133211 | F minor 133111 | Bb major x13331 | Bb minor x13321",
+      `the four barre chords ship with their shapes (${barres.join(" | ")})`);
   }
 
   // ---- The tool tab strip (Chords / Text / Settings). ----
