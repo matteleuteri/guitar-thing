@@ -1,6 +1,7 @@
 // WebGL2 viewer for the Rust/WASM hand-core engine.
 // Renders the procedural hand + fretboard and exposes chord flipping + GLB export.
 import init, { chord_count, chord_name, chord_shape, chord_placements_text, chord_labels_json, HandScene, chord_glb } from './pkg/hand_web.js';
+import { isAvailable, resolvePick } from './picker.js';
 
 const VS = `#version 300 es
 layout(location=0) in vec3 a_pos;
@@ -222,6 +223,67 @@ async function main() {
   let current = 0;
   const total = chord_count();
 
+  // Chord catalog (saveable format; also drives the picker).
+  const catalogUrl = new URL('./chords.json', import.meta.url);
+  let catalog = { chords: [] };
+  try {
+    const res = await fetch(catalogUrl);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    catalog = await res.json();
+  } catch (err) {
+    console.warn('Could not load chords.json; falling back to index-only view.', err);
+  }
+  const chords = Array.isArray(catalog.chords) ? catalog.chords : [];
+
+  const byOrder = (order) => (a, b) => {
+    const ia = order.indexOf(a), ib = order.indexOf(b);
+    return (ia < 0 ? order.length : ia) - (ib < 0 ? order.length : ib);
+  };
+  const roots = [...new Set(chords.map(c => c.root))].sort(byOrder(
+    ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B']));
+  const qualities = [...new Set(chords.map(c => c.quality))].sort(byOrder(
+    ['major', 'minor', '7', 'm7', 'maj7']));
+  const variants = [...new Set(chords.map(c => c.variant))].sort(byOrder(
+    ['standard', 'mrp', 'e-barre', 'a-barre']));
+  const variantLabel = id => ({
+    standard: 'Standard', mrp: 'M/R/P', 'e-barre': 'E-shape', 'a-barre': 'A-shape',
+  }[id] || id);
+  let pick = { root: '', quality: '', variant: '' };
+
+  function renderPicker() {
+    const status = document.getElementById('pickerStatus');
+    const makeGroup = (elId, values, key, labelOf) => {
+      const el = document.getElementById(elId);
+      el.innerHTML = '';
+      for (const value of values) {
+        const exists = isAvailable(chords, pick, key, value);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pick-btn' + (pick[key] === value ? ' active' : '');
+        btn.textContent = labelOf(value);
+        btn.disabled = !exists;
+        btn.title = exists ? '' : 'No shape saved for this combination';
+        btn.addEventListener('click', () => {
+          const resolved = resolvePick(chords, { ...pick, [key]: value });
+          pick = resolved.pick;
+          status.textContent = resolved.chord ? '' : 'No shape saved for that combination yet.';
+          if (resolved.chord) loadChord(resolved.chord.index);
+          else renderPicker();
+        });
+        el.appendChild(btn);
+      }
+    };
+    makeGroup('rootButtons', roots, 'root', r => r);
+    makeGroup('qualityButtons', qualities, 'quality', q => q);
+    makeGroup('variantButtons', variants, 'variant', variantLabel);
+  }
+
+  function syncPickerToIndex(index) {
+    const c = chords.find(x => x.index === index);
+    if (c) pick = { root: c.root, quality: c.quality, variant: c.variant };
+    renderPicker();
+  }
+
   function loadChord(index) {
     current = (index + total) % total;
     disposeMeshes(gl, meshes);
@@ -238,10 +300,15 @@ async function main() {
     scene.free();
     labels = JSON.parse(chord_labels_json(current));
 
-    document.getElementById('chordLabel').textContent = `${chord_name(current)} (${chord_shape(current)})`;
+    const name = chord_name(current);
+    const shape = chord_shape(current);
+    document.getElementById('chordLabel').textContent = name;
+    const shapeEl = document.getElementById('chordShape');
+    if (shapeEl) shapeEl.textContent = `(${shape})`;
     document.getElementById('chordCount').textContent = `${current + 1} / ${total}`;
     const text = chord_placements_text(current);
-    document.getElementById('meta').innerHTML = `<strong>Fretted by:</strong> ${text}`;
+    document.getElementById('meta').innerHTML = `<strong>Fretted by:</strong> ${text} <span style="opacity:.75;margin-left:8px;">Format: <code>hand/web/chords.json</code> (v1)</span>`;
+    syncPickerToIndex(current);
   }
 
   // Orbit controls
@@ -299,9 +366,9 @@ async function main() {
   window.addEventListener('resize', resize);
   resize();
 
-  document.getElementById('prev').addEventListener('click', () => loadChord(current - 1));
-  document.getElementById('next').addEventListener('click', () => loadChord(current + 1));
+  // Arrow keys cycle through the saved catalog (useful for quick review).
   window.addEventListener('keydown', (e) => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable)) return;
     if (e.key === 'ArrowLeft') { e.preventDefault(); loadChord(current - 1); }
     if (e.key === 'ArrowRight') { e.preventDefault(); loadChord(current + 1); }
   });

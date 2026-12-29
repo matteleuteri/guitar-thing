@@ -1,10 +1,14 @@
-//! Chord catalogue: the 17 shapes from the fret-hand page plus 6 barre chords.
+//! Chord catalogue: the 17 shapes from the fret-hand page plus 6 barre chords
+//! and the generated movable E/A-shape barre chords covering all 12 roots.
 //!
 //! Each chord is a name, a 6-string shape (low E to high e), the frets used for
 //! marker display, and the finger placements the solver poses. `hand_offset` is a
 //! whole-hand translation applied to MCPs/palm/wrist/thumb together (zero for the
 //! open chords and the A-root barres, non-zero for the E-root F barres so the
 //! index can lay across the fret).
+
+#[path = "barre_chords.rs"]
+pub mod barre_chords;
 
 use crate::ik::Placement;
 use crate::math::Vec3;
@@ -23,6 +27,8 @@ pub struct Chord {
     pub hand_offset: Vec3,
     /// Whether this chord uses a barre (drives thumb pose and barre finger arch).
     pub barre: bool,
+    /// Absolute fret shown at the left edge of the 5-fret board window (1 = nut).
+    pub window_fret: usize,
 }
 
 const C_MAJOR: Chord = Chord {
@@ -34,6 +40,7 @@ const C_MAJOR: Chord = Chord {
         Placement::simple(2, 2, 2),
         Placement::simple(4, 1, 1),
     ],
+    window_fret: 1,
     hand_offset: Vec3::ZERO,
     barre: false,
 };
@@ -47,6 +54,7 @@ const G_MAJOR: Chord = Chord {
         Placement::simple(1, 2, 1),
         Placement::simple(5, 3, 3),
     ],
+    window_fret: 1,
     hand_offset: Vec3::ZERO,
     barre: false,
 };
@@ -60,6 +68,7 @@ const D_MAJOR: Chord = Chord {
         Placement::simple(4, 3, 3),
         Placement::simple(5, 2, 2),
     ],
+    window_fret: 1,
     hand_offset: Vec3::ZERO,
     barre: false,
 };
@@ -73,6 +82,7 @@ const E_MAJOR: Chord = Chord {
         Placement::simple(2, 2, 3),
         Placement::simple(3, 1, 1),
     ],
+    window_fret: 1,
     hand_offset: Vec3::ZERO,
     barre: false,
 };
@@ -86,6 +96,7 @@ const A_MAJOR: Chord = Chord {
         Placement::simple(3, 2, 2),
         Placement::simple(4, 2, 3),
     ],
+    window_fret: 1,
     hand_offset: Vec3::ZERO,
     barre: false,
 };
@@ -99,6 +110,7 @@ const A_MINOR: Chord = Chord {
         Placement::simple(3, 2, 3),
         Placement::simple(4, 1, 1),
     ],
+    window_fret: 1,
     hand_offset: Vec3::ZERO,
     barre: false,
 };
@@ -111,6 +123,7 @@ const E_MINOR: Chord = Chord {
         Placement::simple(1, 2, 2),
         Placement::simple(2, 2, 3),
     ],
+    window_fret: 1,
     hand_offset: Vec3::ZERO,
     barre: false,
 };
@@ -124,6 +137,7 @@ const D_MINOR: Chord = Chord {
         Placement::simple(4, 3, 3),
         Placement::simple(5, 1, 1),
     ],
+    window_fret: 1,
     hand_offset: Vec3::ZERO,
     barre: false,
 };
@@ -138,6 +152,7 @@ const C_MAJOR_MRP: Chord = Chord {
         Placement::simple(2, 2, 3),
         Placement::simple(4, 1, 2),
     ],
+    window_fret: 1,
     hand_offset: Vec3::ZERO,
     barre: false,
 };
@@ -151,6 +166,7 @@ const G_MAJOR_MRP: Chord = Chord {
         Placement::simple(1, 2, 2),
         Placement::simple(5, 3, 4),
     ],
+    window_fret: 1,
     hand_offset: Vec3::ZERO,
     barre: false,
 };
@@ -164,6 +180,7 @@ const D_MAJOR_MRP: Chord = Chord {
         Placement::simple(4, 3, 4),
         Placement::simple(5, 2, 3),
     ],
+    window_fret: 1,
     hand_offset: Vec3::ZERO,
     barre: false,
 };
@@ -177,6 +194,7 @@ const E_MAJOR_MRP: Chord = Chord {
         Placement::simple(2, 2, 4),
         Placement::simple(3, 1, 2),
     ],
+    window_fret: 1,
     hand_offset: Vec3::ZERO,
     barre: false,
 };
@@ -190,6 +208,7 @@ const A_MAJOR_MRP: Chord = Chord {
         Placement::simple(3, 2, 3),
         Placement::simple(4, 2, 4),
     ],
+    window_fret: 1,
     hand_offset: Vec3::ZERO,
     barre: false,
 };
@@ -203,6 +222,7 @@ const A_MINOR_MRP: Chord = Chord {
         Placement::simple(3, 2, 4),
         Placement::simple(4, 1, 2),
     ],
+    window_fret: 1,
     hand_offset: Vec3::ZERO,
     barre: false,
 };
@@ -215,6 +235,7 @@ const E_MINOR_MRP: Chord = Chord {
         Placement::simple(1, 2, 3),
         Placement::simple(2, 2, 4),
     ],
+    window_fret: 1,
     hand_offset: Vec3::ZERO,
     barre: false,
 };
@@ -228,6 +249,7 @@ const D_MINOR_MRP: Chord = Chord {
         Placement::simple(4, 3, 4),
         Placement::simple(5, 1, 2),
     ],
+    window_fret: 1,
     hand_offset: Vec3::ZERO,
     barre: false,
 };
@@ -240,6 +262,7 @@ const F_MAJOR: Chord = Chord {
     // lay across fret 1 while the other fingers arch onto frets 2-3.
     // Computed for fixed-length fingers: shift left/down so the index reaches
     // the low-E side without stretching.
+    window_fret: 1,
     hand_offset: Vec3::new(-0.35, 0.08, -0.10),
     barre: true,
     placements: &[
@@ -256,6 +279,7 @@ const F_MINOR: Chord = Chord {
     frets: [Some(1), Some(3), Some(3), Some(1), Some(1), Some(1)],
     // Same whole-hand accommodation as F major: the index barres fret 1 across
     // all six strings, middle/ring take C (A3) and F (D3), pinky stays lifted.
+    window_fret: 1,
     hand_offset: F_MAJOR.hand_offset,
     barre: true,
     placements: &[
@@ -271,6 +295,7 @@ const BB_MAJOR: Chord = Chord {
     frets: [None, Some(1), Some(3), Some(3), Some(3), Some(1)],
     // A-root barre: index covers A..high e at fret 1; fixed-length fingers
     // reach frets 2-3 with the hand at its base position.
+    window_fret: 1,
     hand_offset: Vec3::ZERO,
     barre: true,
     placements: &[
@@ -285,6 +310,7 @@ const BB_MINOR: Chord = Chord {
     name: "Bb minor",
     shape: "x13321",
     frets: [None, Some(1), Some(3), Some(3), Some(2), Some(1)],
+    window_fret: 1,
     hand_offset: Vec3::ZERO,
     barre: true,
     // A-minor barre shape: index barres, middle presses B string 2nd fret,
@@ -301,6 +327,7 @@ const BB7: Chord = Chord {
     name: "Bb7",
     shape: "x13131",
     frets: [None, Some(1), Some(3), Some(1), Some(3), Some(1)],
+    window_fret: 1,
     hand_offset: Vec3::ZERO,
     barre: true,
     // A-shape dominant 7 barre: index barres, ring on D3, pinky on B3.
@@ -315,6 +342,7 @@ const BBM7: Chord = Chord {
     name: "Bbm7",
     shape: "x13121",
     frets: [None, Some(1), Some(3), Some(1), Some(2), Some(1)],
+    window_fret: 1,
     hand_offset: Vec3::ZERO,
     barre: true,
     // A-shape minor 7 barre: index barres, middle on B2, ring on D3.
@@ -329,6 +357,7 @@ const BBMAJ7: Chord = Chord {
     name: "Bbmaj7",
     shape: "x13231",
     frets: [None, Some(1), Some(3), Some(2), Some(3), Some(1)],
+    window_fret: 1,
     hand_offset: Vec3::ZERO,
     barre: true,
     // A-shape major 7 barre: index barres, middle on G2, ring on D3, pinky on B3.
@@ -340,7 +369,7 @@ const BBMAJ7: Chord = Chord {
     ],
 };
 
-pub const CHORDS: &[Chord] = &[
+const BASE_CHORDS: &[Chord] = &[
     C_MAJOR,
     G_MAJOR,
     D_MAJOR,
@@ -365,6 +394,23 @@ pub const CHORDS: &[Chord] = &[
     BBM7,
     BBMAJ7,
 ];
+
+/// Approved base shapes followed by the generated movable barres; index-aligned
+/// with `hand/web/chords.json` and the wasm-bindgen API.
+pub const CHORDS: &[Chord] = &{
+    let mut all = [BASE_CHORDS[0]; BASE_CHORDS.len() + barre_chords::BARRE_CHORDS.len()];
+    let mut i = 0;
+    while i < BASE_CHORDS.len() {
+        all[i] = BASE_CHORDS[i];
+        i += 1;
+    }
+    let mut j = 0;
+    while j < barre_chords::BARRE_CHORDS.len() {
+        all[BASE_CHORDS.len() + j] = barre_chords::BARRE_CHORDS[j];
+        j += 1;
+    }
+    all
+};
 
 #[cfg(test)]
 mod tests {

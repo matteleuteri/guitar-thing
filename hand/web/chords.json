@@ -1,0 +1,3302 @@
+{
+  "format": "guitar-thing-hand-chord-v1",
+  "description": "Left-hand guitar chord shapes for the 3D hand viewer. String indices are low E=0 .. high e=5. Frets are absolute (0=open). window_fret is the absolute fret shown at the left edge of the 5-fret board window (1 for the original shapes). handOffset is [x,y,z] applied to the whole hand (MCPs/palm/wrist/thumb). placements drive the fixed-length IK solver; barreTo marks a barre spanning to that string index.",
+  "chords": [
+    {
+      "index": 0,
+      "id": "C-major",
+      "name": "C major",
+      "root": "C",
+      "quality": "major",
+      "variant": "standard",
+      "shape": "x32010",
+      "barre": false,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        3,
+        2,
+        0,
+        1,
+        0
+      ],
+      "placements": [
+        {
+          "finger": 3,
+          "string": 1,
+          "fret": 3
+        },
+        {
+          "finger": 2,
+          "string": 2,
+          "fret": 2
+        },
+        {
+          "finger": 1,
+          "string": 4,
+          "fret": 1
+        }
+      ],
+      "window_fret": 1
+    },
+    {
+      "index": 1,
+      "id": "G-major",
+      "name": "G major",
+      "root": "G",
+      "quality": "major",
+      "variant": "standard",
+      "shape": "320003",
+      "barre": false,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        3,
+        2,
+        0,
+        0,
+        0,
+        3
+      ],
+      "placements": [
+        {
+          "finger": 2,
+          "string": 0,
+          "fret": 3
+        },
+        {
+          "finger": 1,
+          "string": 1,
+          "fret": 2
+        },
+        {
+          "finger": 3,
+          "string": 5,
+          "fret": 3
+        }
+      ],
+      "window_fret": 1
+    },
+    {
+      "index": 2,
+      "id": "D-major",
+      "name": "D major",
+      "root": "D",
+      "quality": "major",
+      "variant": "standard",
+      "shape": "xx0232",
+      "barre": false,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        null,
+        0,
+        2,
+        3,
+        2
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "finger": 3,
+          "string": 4,
+          "fret": 3
+        },
+        {
+          "finger": 2,
+          "string": 5,
+          "fret": 2
+        }
+      ],
+      "window_fret": 1
+    },
+    {
+      "index": 3,
+      "id": "E-major",
+      "name": "E major",
+      "root": "E",
+      "quality": "major",
+      "variant": "standard",
+      "shape": "022100",
+      "barre": false,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        0,
+        2,
+        2,
+        1,
+        0,
+        0
+      ],
+      "placements": [
+        {
+          "finger": 2,
+          "string": 1,
+          "fret": 2
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 2
+        },
+        {
+          "finger": 1,
+          "string": 3,
+          "fret": 1
+        }
+      ],
+      "window_fret": 1
+    },
+    {
+      "index": 4,
+      "id": "A-major",
+      "name": "A major",
+      "root": "A",
+      "quality": "major",
+      "variant": "standard",
+      "shape": "x02220",
+      "barre": false,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        0,
+        2,
+        2,
+        2,
+        0
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 2,
+          "fret": 2
+        },
+        {
+          "finger": 2,
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "finger": 3,
+          "string": 4,
+          "fret": 2
+        }
+      ],
+      "window_fret": 1
+    },
+    {
+      "index": 5,
+      "id": "A-minor",
+      "name": "A minor",
+      "root": "A",
+      "quality": "minor",
+      "variant": "standard",
+      "shape": "x02210",
+      "barre": false,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        0,
+        2,
+        2,
+        1,
+        0
+      ],
+      "placements": [
+        {
+          "finger": 2,
+          "string": 2,
+          "fret": 2
+        },
+        {
+          "finger": 3,
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "finger": 1,
+          "string": 4,
+          "fret": 1
+        }
+      ],
+      "window_fret": 1
+    },
+    {
+      "index": 6,
+      "id": "E-minor",
+      "name": "E minor",
+      "root": "E",
+      "quality": "minor",
+      "variant": "standard",
+      "shape": "022000",
+      "barre": false,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        0,
+        2,
+        2,
+        0,
+        0,
+        0
+      ],
+      "placements": [
+        {
+          "finger": 2,
+          "string": 1,
+          "fret": 2
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 2
+        }
+      ],
+      "window_fret": 1
+    },
+    {
+      "index": 7,
+      "id": "D-minor",
+      "name": "D minor",
+      "root": "D",
+      "quality": "minor",
+      "variant": "standard",
+      "shape": "xx0231",
+      "barre": false,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        null,
+        0,
+        2,
+        3,
+        1
+      ],
+      "placements": [
+        {
+          "finger": 2,
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "finger": 3,
+          "string": 4,
+          "fret": 3
+        },
+        {
+          "finger": 1,
+          "string": 5,
+          "fret": 1
+        }
+      ],
+      "window_fret": 1
+    },
+    {
+      "index": 8,
+      "id": "C-major-mrp",
+      "name": "C major (M/R/P variation)",
+      "root": "C",
+      "quality": "major",
+      "variant": "mrp",
+      "shape": "x32010",
+      "barre": false,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        3,
+        2,
+        0,
+        1,
+        0
+      ],
+      "placements": [
+        {
+          "finger": 4,
+          "string": 1,
+          "fret": 3
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 2
+        },
+        {
+          "finger": 2,
+          "string": 4,
+          "fret": 1
+        }
+      ],
+      "window_fret": 1
+    },
+    {
+      "index": 9,
+      "id": "G-major-mrp",
+      "name": "G major (M/R/P variation)",
+      "root": "G",
+      "quality": "major",
+      "variant": "mrp",
+      "shape": "320003",
+      "barre": false,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        3,
+        2,
+        0,
+        0,
+        0,
+        3
+      ],
+      "placements": [
+        {
+          "finger": 3,
+          "string": 0,
+          "fret": 3
+        },
+        {
+          "finger": 2,
+          "string": 1,
+          "fret": 2
+        },
+        {
+          "finger": 4,
+          "string": 5,
+          "fret": 3
+        }
+      ],
+      "window_fret": 1
+    },
+    {
+      "index": 10,
+      "id": "D-major-mrp",
+      "name": "D major (M/R/P variation)",
+      "root": "D",
+      "quality": "major",
+      "variant": "mrp",
+      "shape": "xx0232",
+      "barre": false,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        null,
+        0,
+        2,
+        3,
+        2
+      ],
+      "placements": [
+        {
+          "finger": 2,
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "finger": 4,
+          "string": 4,
+          "fret": 3
+        },
+        {
+          "finger": 3,
+          "string": 5,
+          "fret": 2
+        }
+      ],
+      "window_fret": 1
+    },
+    {
+      "index": 11,
+      "id": "E-major-mrp",
+      "name": "E major (M/R/P variation)",
+      "root": "E",
+      "quality": "major",
+      "variant": "mrp",
+      "shape": "022100",
+      "barre": false,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        0,
+        2,
+        2,
+        1,
+        0,
+        0
+      ],
+      "placements": [
+        {
+          "finger": 3,
+          "string": 1,
+          "fret": 2
+        },
+        {
+          "finger": 4,
+          "string": 2,
+          "fret": 2
+        },
+        {
+          "finger": 2,
+          "string": 3,
+          "fret": 1
+        }
+      ],
+      "window_fret": 1
+    },
+    {
+      "index": 12,
+      "id": "A-major-mrp",
+      "name": "A major (M/R/P variation)",
+      "root": "A",
+      "quality": "major",
+      "variant": "mrp",
+      "shape": "x02220",
+      "barre": false,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        0,
+        2,
+        2,
+        2,
+        0
+      ],
+      "placements": [
+        {
+          "finger": 2,
+          "string": 2,
+          "fret": 2
+        },
+        {
+          "finger": 3,
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "finger": 4,
+          "string": 4,
+          "fret": 2
+        }
+      ],
+      "window_fret": 1
+    },
+    {
+      "index": 13,
+      "id": "A-minor-mrp",
+      "name": "A minor (M/R/P variation)",
+      "root": "A",
+      "quality": "minor",
+      "variant": "mrp",
+      "shape": "x02210",
+      "barre": false,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        0,
+        2,
+        2,
+        1,
+        0
+      ],
+      "placements": [
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 2
+        },
+        {
+          "finger": 4,
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "finger": 2,
+          "string": 4,
+          "fret": 1
+        }
+      ],
+      "window_fret": 1
+    },
+    {
+      "index": 14,
+      "id": "E-minor-mrp",
+      "name": "E minor (M/R/P variation)",
+      "root": "E",
+      "quality": "minor",
+      "variant": "mrp",
+      "shape": "022000",
+      "barre": false,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        0,
+        2,
+        2,
+        0,
+        0,
+        0
+      ],
+      "placements": [
+        {
+          "finger": 3,
+          "string": 1,
+          "fret": 2
+        },
+        {
+          "finger": 4,
+          "string": 2,
+          "fret": 2
+        }
+      ],
+      "window_fret": 1
+    },
+    {
+      "index": 15,
+      "id": "D-minor-mrp",
+      "name": "D minor (M/R/P variation)",
+      "root": "D",
+      "quality": "minor",
+      "variant": "mrp",
+      "shape": "xx0231",
+      "barre": false,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        null,
+        0,
+        2,
+        3,
+        1
+      ],
+      "placements": [
+        {
+          "finger": 3,
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "finger": 4,
+          "string": 4,
+          "fret": 3
+        },
+        {
+          "finger": 2,
+          "string": 5,
+          "fret": 1
+        }
+      ],
+      "window_fret": 1
+    },
+    {
+      "index": 16,
+      "id": "F-major",
+      "name": "F major",
+      "root": "F",
+      "quality": "major",
+      "variant": "standard",
+      "shape": "133211",
+      "barre": true,
+      "handOffset": [
+        -0.35,
+        0.08,
+        -0.1
+      ],
+      "frets": [
+        1,
+        3,
+        3,
+        2,
+        1,
+        1
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 0,
+          "fret": 1,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 3
+        },
+        {
+          "finger": 4,
+          "string": 1,
+          "fret": 3
+        }
+      ],
+      "window_fret": 1
+    },
+    {
+      "index": 17,
+      "id": "F-minor",
+      "name": "F minor",
+      "root": "F",
+      "quality": "minor",
+      "variant": "standard",
+      "shape": "133111",
+      "barre": true,
+      "handOffset": [
+        -0.35,
+        0.08,
+        -0.1
+      ],
+      "frets": [
+        1,
+        3,
+        3,
+        1,
+        1,
+        1
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 0,
+          "fret": 1,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 1,
+          "fret": 3
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 3
+        }
+      ],
+      "window_fret": 1
+    },
+    {
+      "index": 18,
+      "id": "Bb-major",
+      "name": "Bb major",
+      "root": "Bb",
+      "quality": "major",
+      "variant": "standard",
+      "shape": "x13331",
+      "barre": true,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        1,
+        3,
+        3,
+        3,
+        1
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 1,
+          "fret": 1,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 2,
+          "fret": 3
+        },
+        {
+          "finger": 3,
+          "string": 3,
+          "fret": 3
+        },
+        {
+          "finger": 4,
+          "string": 4,
+          "fret": 3
+        }
+      ],
+      "window_fret": 1
+    },
+    {
+      "index": 19,
+      "id": "Bb-minor",
+      "name": "Bb minor",
+      "root": "Bb",
+      "quality": "minor",
+      "variant": "standard",
+      "shape": "x13321",
+      "barre": true,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        1,
+        3,
+        3,
+        2,
+        1
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 1,
+          "fret": 1,
+          "barreTo": 5
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 3
+        },
+        {
+          "finger": 4,
+          "string": 3,
+          "fret": 3
+        },
+        {
+          "finger": 2,
+          "string": 4,
+          "fret": 2
+        }
+      ],
+      "window_fret": 1
+    },
+    {
+      "index": 20,
+      "id": "Bb7",
+      "name": "Bb7",
+      "root": "Bb",
+      "quality": "7",
+      "variant": "standard",
+      "shape": "x13131",
+      "barre": true,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        1,
+        3,
+        1,
+        3,
+        1
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 1,
+          "fret": 1,
+          "barreTo": 5
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 3
+        },
+        {
+          "finger": 4,
+          "string": 4,
+          "fret": 3
+        }
+      ],
+      "window_fret": 1
+    },
+    {
+      "index": 21,
+      "id": "Bbm7",
+      "name": "Bbm7",
+      "root": "Bb",
+      "quality": "m7",
+      "variant": "standard",
+      "shape": "x13121",
+      "barre": true,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        1,
+        3,
+        1,
+        2,
+        1
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 1,
+          "fret": 1,
+          "barreTo": 5
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 3
+        },
+        {
+          "finger": 2,
+          "string": 4,
+          "fret": 2
+        }
+      ],
+      "window_fret": 1
+    },
+    {
+      "index": 22,
+      "id": "Bbmaj7",
+      "name": "Bbmaj7",
+      "root": "Bb",
+      "quality": "maj7",
+      "variant": "standard",
+      "shape": "x13231",
+      "barre": true,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        1,
+        3,
+        2,
+        3,
+        1
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 1,
+          "fret": 1,
+          "barreTo": 5
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 3
+        },
+        {
+          "finger": 2,
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "finger": 4,
+          "string": 4,
+          "fret": 3
+        }
+      ],
+      "window_fret": 1
+    },
+    {
+      "index": 23,
+      "id": "c-major-a-barre",
+      "name": "C major (A-shape)",
+      "root": "C",
+      "quality": "major",
+      "variant": "a-barre",
+      "shape": "x35553",
+      "barre": true,
+      "window_fret": 3,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        3,
+        5,
+        5,
+        5,
+        3
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 1,
+          "fret": 3,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 2,
+          "fret": 5
+        },
+        {
+          "finger": 3,
+          "string": 3,
+          "fret": 5
+        },
+        {
+          "finger": 4,
+          "string": 4,
+          "fret": 5
+        }
+      ]
+    },
+    {
+      "index": 24,
+      "id": "c-minor-a-barre",
+      "name": "C minor (A-shape)",
+      "root": "C",
+      "quality": "minor",
+      "variant": "a-barre",
+      "shape": "x35543",
+      "barre": true,
+      "window_fret": 3,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        3,
+        5,
+        5,
+        4,
+        3
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 1,
+          "fret": 3,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 4,
+          "fret": 4
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 5
+        },
+        {
+          "finger": 4,
+          "string": 3,
+          "fret": 5
+        }
+      ]
+    },
+    {
+      "index": 25,
+      "id": "c-7-a-barre",
+      "name": "C7 (A-shape)",
+      "root": "C",
+      "quality": "7",
+      "variant": "a-barre",
+      "shape": "x35353",
+      "barre": true,
+      "window_fret": 3,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        3,
+        5,
+        3,
+        5,
+        3
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 1,
+          "fret": 3,
+          "barreTo": 5
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 5
+        },
+        {
+          "finger": 4,
+          "string": 4,
+          "fret": 5
+        }
+      ]
+    },
+    {
+      "index": 26,
+      "id": "c-m7-a-barre",
+      "name": "Cm7 (A-shape)",
+      "root": "C",
+      "quality": "m7",
+      "variant": "a-barre",
+      "shape": "x35343",
+      "barre": true,
+      "window_fret": 3,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        3,
+        5,
+        3,
+        4,
+        3
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 1,
+          "fret": 3,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 4,
+          "fret": 4
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 5
+        }
+      ]
+    },
+    {
+      "index": 27,
+      "id": "c-maj7-a-barre",
+      "name": "Cmaj7 (A-shape)",
+      "root": "C",
+      "quality": "maj7",
+      "variant": "a-barre",
+      "shape": "x35453",
+      "barre": true,
+      "window_fret": 3,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        3,
+        5,
+        4,
+        5,
+        3
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 1,
+          "fret": 3,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 3,
+          "fret": 4
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 5
+        },
+        {
+          "finger": 4,
+          "string": 4,
+          "fret": 5
+        }
+      ]
+    },
+    {
+      "index": 28,
+      "id": "db-major-a-barre",
+      "name": "Db major (A-shape)",
+      "root": "Db",
+      "quality": "major",
+      "variant": "a-barre",
+      "shape": "x46664",
+      "barre": true,
+      "window_fret": 4,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        4,
+        6,
+        6,
+        6,
+        4
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 1,
+          "fret": 4,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 2,
+          "fret": 6
+        },
+        {
+          "finger": 3,
+          "string": 3,
+          "fret": 6
+        },
+        {
+          "finger": 4,
+          "string": 4,
+          "fret": 6
+        }
+      ]
+    },
+    {
+      "index": 29,
+      "id": "db-minor-a-barre",
+      "name": "Db minor (A-shape)",
+      "root": "Db",
+      "quality": "minor",
+      "variant": "a-barre",
+      "shape": "x46654",
+      "barre": true,
+      "window_fret": 4,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        4,
+        6,
+        6,
+        5,
+        4
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 1,
+          "fret": 4,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 4,
+          "fret": 5
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 6
+        },
+        {
+          "finger": 4,
+          "string": 3,
+          "fret": 6
+        }
+      ]
+    },
+    {
+      "index": 30,
+      "id": "db-7-a-barre",
+      "name": "Db7 (A-shape)",
+      "root": "Db",
+      "quality": "7",
+      "variant": "a-barre",
+      "shape": "x46464",
+      "barre": true,
+      "window_fret": 4,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        4,
+        6,
+        4,
+        6,
+        4
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 1,
+          "fret": 4,
+          "barreTo": 5
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 6
+        },
+        {
+          "finger": 4,
+          "string": 4,
+          "fret": 6
+        }
+      ]
+    },
+    {
+      "index": 31,
+      "id": "db-m7-a-barre",
+      "name": "Dbm7 (A-shape)",
+      "root": "Db",
+      "quality": "m7",
+      "variant": "a-barre",
+      "shape": "x46454",
+      "barre": true,
+      "window_fret": 4,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        4,
+        6,
+        4,
+        5,
+        4
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 1,
+          "fret": 4,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 4,
+          "fret": 5
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 6
+        }
+      ]
+    },
+    {
+      "index": 32,
+      "id": "db-maj7-a-barre",
+      "name": "Dbmaj7 (A-shape)",
+      "root": "Db",
+      "quality": "maj7",
+      "variant": "a-barre",
+      "shape": "x46564",
+      "barre": true,
+      "window_fret": 4,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        4,
+        6,
+        5,
+        6,
+        4
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 1,
+          "fret": 4,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 3,
+          "fret": 5
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 6
+        },
+        {
+          "finger": 4,
+          "string": 4,
+          "fret": 6
+        }
+      ]
+    },
+    {
+      "index": 33,
+      "id": "d-major-a-barre",
+      "name": "D major (A-shape)",
+      "root": "D",
+      "quality": "major",
+      "variant": "a-barre",
+      "shape": "x57775",
+      "barre": true,
+      "window_fret": 5,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        5,
+        7,
+        7,
+        7,
+        5
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 1,
+          "fret": 5,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 2,
+          "fret": 7
+        },
+        {
+          "finger": 3,
+          "string": 3,
+          "fret": 7
+        },
+        {
+          "finger": 4,
+          "string": 4,
+          "fret": 7
+        }
+      ]
+    },
+    {
+      "index": 34,
+      "id": "d-minor-a-barre",
+      "name": "D minor (A-shape)",
+      "root": "D",
+      "quality": "minor",
+      "variant": "a-barre",
+      "shape": "x57765",
+      "barre": true,
+      "window_fret": 5,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        5,
+        7,
+        7,
+        6,
+        5
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 1,
+          "fret": 5,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 4,
+          "fret": 6
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 7
+        },
+        {
+          "finger": 4,
+          "string": 3,
+          "fret": 7
+        }
+      ]
+    },
+    {
+      "index": 35,
+      "id": "d-7-a-barre",
+      "name": "D7 (A-shape)",
+      "root": "D",
+      "quality": "7",
+      "variant": "a-barre",
+      "shape": "x57575",
+      "barre": true,
+      "window_fret": 5,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        5,
+        7,
+        5,
+        7,
+        5
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 1,
+          "fret": 5,
+          "barreTo": 5
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 7
+        },
+        {
+          "finger": 4,
+          "string": 4,
+          "fret": 7
+        }
+      ]
+    },
+    {
+      "index": 36,
+      "id": "d-m7-a-barre",
+      "name": "Dm7 (A-shape)",
+      "root": "D",
+      "quality": "m7",
+      "variant": "a-barre",
+      "shape": "x57565",
+      "barre": true,
+      "window_fret": 5,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        5,
+        7,
+        5,
+        6,
+        5
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 1,
+          "fret": 5,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 4,
+          "fret": 6
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 7
+        }
+      ]
+    },
+    {
+      "index": 37,
+      "id": "d-maj7-a-barre",
+      "name": "Dmaj7 (A-shape)",
+      "root": "D",
+      "quality": "maj7",
+      "variant": "a-barre",
+      "shape": "x57675",
+      "barre": true,
+      "window_fret": 5,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        5,
+        7,
+        6,
+        7,
+        5
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 1,
+          "fret": 5,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 3,
+          "fret": 6
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 7
+        },
+        {
+          "finger": 4,
+          "string": 4,
+          "fret": 7
+        }
+      ]
+    },
+    {
+      "index": 38,
+      "id": "eb-major-a-barre",
+      "name": "Eb major (A-shape)",
+      "root": "Eb",
+      "quality": "major",
+      "variant": "a-barre",
+      "shape": "x68886",
+      "barre": true,
+      "window_fret": 6,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        6,
+        8,
+        8,
+        8,
+        6
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 1,
+          "fret": 6,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 2,
+          "fret": 8
+        },
+        {
+          "finger": 3,
+          "string": 3,
+          "fret": 8
+        },
+        {
+          "finger": 4,
+          "string": 4,
+          "fret": 8
+        }
+      ]
+    },
+    {
+      "index": 39,
+      "id": "eb-minor-a-barre",
+      "name": "Eb minor (A-shape)",
+      "root": "Eb",
+      "quality": "minor",
+      "variant": "a-barre",
+      "shape": "x68876",
+      "barre": true,
+      "window_fret": 6,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        6,
+        8,
+        8,
+        7,
+        6
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 1,
+          "fret": 6,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 4,
+          "fret": 7
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 8
+        },
+        {
+          "finger": 4,
+          "string": 3,
+          "fret": 8
+        }
+      ]
+    },
+    {
+      "index": 40,
+      "id": "eb-7-a-barre",
+      "name": "Eb7 (A-shape)",
+      "root": "Eb",
+      "quality": "7",
+      "variant": "a-barre",
+      "shape": "x68686",
+      "barre": true,
+      "window_fret": 6,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        6,
+        8,
+        6,
+        8,
+        6
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 1,
+          "fret": 6,
+          "barreTo": 5
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 8
+        },
+        {
+          "finger": 4,
+          "string": 4,
+          "fret": 8
+        }
+      ]
+    },
+    {
+      "index": 41,
+      "id": "eb-m7-a-barre",
+      "name": "Ebm7 (A-shape)",
+      "root": "Eb",
+      "quality": "m7",
+      "variant": "a-barre",
+      "shape": "x68676",
+      "barre": true,
+      "window_fret": 6,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        6,
+        8,
+        6,
+        7,
+        6
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 1,
+          "fret": 6,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 4,
+          "fret": 7
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 8
+        }
+      ]
+    },
+    {
+      "index": 42,
+      "id": "eb-maj7-a-barre",
+      "name": "Ebmaj7 (A-shape)",
+      "root": "Eb",
+      "quality": "maj7",
+      "variant": "a-barre",
+      "shape": "x68786",
+      "barre": true,
+      "window_fret": 6,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        6,
+        8,
+        7,
+        8,
+        6
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 1,
+          "fret": 6,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 3,
+          "fret": 7
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 8
+        },
+        {
+          "finger": 4,
+          "string": 4,
+          "fret": 8
+        }
+      ]
+    },
+    {
+      "index": 43,
+      "id": "e-major-a-barre",
+      "name": "E major (A-shape)",
+      "root": "E",
+      "quality": "major",
+      "variant": "a-barre",
+      "shape": "x79997",
+      "barre": true,
+      "window_fret": 7,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        7,
+        9,
+        9,
+        9,
+        7
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 1,
+          "fret": 7,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 2,
+          "fret": 9
+        },
+        {
+          "finger": 3,
+          "string": 3,
+          "fret": 9
+        },
+        {
+          "finger": 4,
+          "string": 4,
+          "fret": 9
+        }
+      ]
+    },
+    {
+      "index": 44,
+      "id": "e-minor-a-barre",
+      "name": "E minor (A-shape)",
+      "root": "E",
+      "quality": "minor",
+      "variant": "a-barre",
+      "shape": "x79987",
+      "barre": true,
+      "window_fret": 7,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        7,
+        9,
+        9,
+        8,
+        7
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 1,
+          "fret": 7,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 4,
+          "fret": 8
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 9
+        },
+        {
+          "finger": 4,
+          "string": 3,
+          "fret": 9
+        }
+      ]
+    },
+    {
+      "index": 45,
+      "id": "e-7-a-barre",
+      "name": "E7 (A-shape)",
+      "root": "E",
+      "quality": "7",
+      "variant": "a-barre",
+      "shape": "x79797",
+      "barre": true,
+      "window_fret": 7,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        7,
+        9,
+        7,
+        9,
+        7
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 1,
+          "fret": 7,
+          "barreTo": 5
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 9
+        },
+        {
+          "finger": 4,
+          "string": 4,
+          "fret": 9
+        }
+      ]
+    },
+    {
+      "index": 46,
+      "id": "e-m7-a-barre",
+      "name": "Em7 (A-shape)",
+      "root": "E",
+      "quality": "m7",
+      "variant": "a-barre",
+      "shape": "x79787",
+      "barre": true,
+      "window_fret": 7,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        7,
+        9,
+        7,
+        8,
+        7
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 1,
+          "fret": 7,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 4,
+          "fret": 8
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 9
+        }
+      ]
+    },
+    {
+      "index": 47,
+      "id": "e-maj7-a-barre",
+      "name": "Emaj7 (A-shape)",
+      "root": "E",
+      "quality": "maj7",
+      "variant": "a-barre",
+      "shape": "x79897",
+      "barre": true,
+      "window_fret": 7,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        7,
+        9,
+        8,
+        9,
+        7
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 1,
+          "fret": 7,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 3,
+          "fret": 8
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 9
+        },
+        {
+          "finger": 4,
+          "string": 4,
+          "fret": 9
+        }
+      ]
+    },
+    {
+      "index": 48,
+      "id": "f-7-e-barre",
+      "name": "F7 (E-shape)",
+      "root": "F",
+      "quality": "7",
+      "variant": "e-barre",
+      "shape": "131211",
+      "barre": true,
+      "window_fret": 1,
+      "handOffset": [
+        -0.35,
+        0.08,
+        -0.1
+      ],
+      "frets": [
+        1,
+        3,
+        1,
+        2,
+        1,
+        1
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 0,
+          "fret": 1,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 1,
+          "fret": 3
+        },
+        {
+          "finger": 3,
+          "string": 3,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "index": 49,
+      "id": "f-m7-e-barre",
+      "name": "Fm7 (E-shape)",
+      "root": "F",
+      "quality": "m7",
+      "variant": "e-barre",
+      "shape": "131111",
+      "barre": true,
+      "window_fret": 1,
+      "handOffset": [
+        -0.35,
+        0.08,
+        -0.1
+      ],
+      "frets": [
+        1,
+        3,
+        1,
+        1,
+        1,
+        1
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 0,
+          "fret": 1,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 1,
+          "fret": 3
+        }
+      ]
+    },
+    {
+      "index": 50,
+      "id": "f-maj7-e-barre",
+      "name": "Fmaj7 (E-shape)",
+      "root": "F",
+      "quality": "maj7",
+      "variant": "e-barre",
+      "shape": "132211",
+      "barre": true,
+      "window_fret": 1,
+      "handOffset": [
+        -0.35,
+        0.08,
+        -0.1
+      ],
+      "frets": [
+        1,
+        3,
+        2,
+        2,
+        1,
+        1
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 0,
+          "fret": 1,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 2
+        },
+        {
+          "finger": 4,
+          "string": 1,
+          "fret": 3
+        }
+      ]
+    },
+    {
+      "index": 51,
+      "id": "gb-major-e-barre",
+      "name": "Gb major (E-shape)",
+      "root": "Gb",
+      "quality": "major",
+      "variant": "e-barre",
+      "shape": "244322",
+      "barre": true,
+      "window_fret": 2,
+      "handOffset": [
+        -0.35,
+        0.08,
+        -0.1
+      ],
+      "frets": [
+        2,
+        4,
+        4,
+        3,
+        2,
+        2
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 0,
+          "fret": 2,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 3,
+          "fret": 3
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 4
+        },
+        {
+          "finger": 4,
+          "string": 1,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "index": 52,
+      "id": "gb-minor-e-barre",
+      "name": "Gb minor (E-shape)",
+      "root": "Gb",
+      "quality": "minor",
+      "variant": "e-barre",
+      "shape": "244222",
+      "barre": true,
+      "window_fret": 2,
+      "handOffset": [
+        -0.35,
+        0.08,
+        -0.1
+      ],
+      "frets": [
+        2,
+        4,
+        4,
+        2,
+        2,
+        2
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 0,
+          "fret": 2,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 1,
+          "fret": 4
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "index": 53,
+      "id": "gb-7-e-barre",
+      "name": "Gb7 (E-shape)",
+      "root": "Gb",
+      "quality": "7",
+      "variant": "e-barre",
+      "shape": "242322",
+      "barre": true,
+      "window_fret": 2,
+      "handOffset": [
+        -0.35,
+        0.08,
+        -0.1
+      ],
+      "frets": [
+        2,
+        4,
+        2,
+        3,
+        2,
+        2
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 0,
+          "fret": 2,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 1,
+          "fret": 4
+        },
+        {
+          "finger": 3,
+          "string": 3,
+          "fret": 3
+        }
+      ]
+    },
+    {
+      "index": 54,
+      "id": "gb-m7-e-barre",
+      "name": "Gbm7 (E-shape)",
+      "root": "Gb",
+      "quality": "m7",
+      "variant": "e-barre",
+      "shape": "242222",
+      "barre": true,
+      "window_fret": 2,
+      "handOffset": [
+        -0.35,
+        0.08,
+        -0.1
+      ],
+      "frets": [
+        2,
+        4,
+        2,
+        2,
+        2,
+        2
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 0,
+          "fret": 2,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 1,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "index": 55,
+      "id": "gb-maj7-e-barre",
+      "name": "Gbmaj7 (E-shape)",
+      "root": "Gb",
+      "quality": "maj7",
+      "variant": "e-barre",
+      "shape": "243322",
+      "barre": true,
+      "window_fret": 2,
+      "handOffset": [
+        -0.35,
+        0.08,
+        -0.1
+      ],
+      "frets": [
+        2,
+        4,
+        3,
+        3,
+        2,
+        2
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 0,
+          "fret": 2,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 3,
+          "fret": 3
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 3
+        },
+        {
+          "finger": 4,
+          "string": 1,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "index": 56,
+      "id": "g-major-e-barre",
+      "name": "G major (E-shape)",
+      "root": "G",
+      "quality": "major",
+      "variant": "e-barre",
+      "shape": "355433",
+      "barre": true,
+      "window_fret": 3,
+      "handOffset": [
+        -0.35,
+        0.08,
+        -0.1
+      ],
+      "frets": [
+        3,
+        5,
+        5,
+        4,
+        3,
+        3
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 0,
+          "fret": 3,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 3,
+          "fret": 4
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 5
+        },
+        {
+          "finger": 4,
+          "string": 1,
+          "fret": 5
+        }
+      ]
+    },
+    {
+      "index": 57,
+      "id": "g-minor-e-barre",
+      "name": "G minor (E-shape)",
+      "root": "G",
+      "quality": "minor",
+      "variant": "e-barre",
+      "shape": "355333",
+      "barre": true,
+      "window_fret": 3,
+      "handOffset": [
+        -0.35,
+        0.08,
+        -0.1
+      ],
+      "frets": [
+        3,
+        5,
+        5,
+        3,
+        3,
+        3
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 0,
+          "fret": 3,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 1,
+          "fret": 5
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 5
+        }
+      ]
+    },
+    {
+      "index": 58,
+      "id": "g-7-e-barre",
+      "name": "G7 (E-shape)",
+      "root": "G",
+      "quality": "7",
+      "variant": "e-barre",
+      "shape": "353433",
+      "barre": true,
+      "window_fret": 3,
+      "handOffset": [
+        -0.35,
+        0.08,
+        -0.1
+      ],
+      "frets": [
+        3,
+        5,
+        3,
+        4,
+        3,
+        3
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 0,
+          "fret": 3,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 1,
+          "fret": 5
+        },
+        {
+          "finger": 3,
+          "string": 3,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "index": 59,
+      "id": "g-m7-e-barre",
+      "name": "Gm7 (E-shape)",
+      "root": "G",
+      "quality": "m7",
+      "variant": "e-barre",
+      "shape": "353333",
+      "barre": true,
+      "window_fret": 3,
+      "handOffset": [
+        -0.35,
+        0.08,
+        -0.1
+      ],
+      "frets": [
+        3,
+        5,
+        3,
+        3,
+        3,
+        3
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 0,
+          "fret": 3,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 1,
+          "fret": 5
+        }
+      ]
+    },
+    {
+      "index": 60,
+      "id": "g-maj7-e-barre",
+      "name": "Gmaj7 (E-shape)",
+      "root": "G",
+      "quality": "maj7",
+      "variant": "e-barre",
+      "shape": "354433",
+      "barre": true,
+      "window_fret": 3,
+      "handOffset": [
+        -0.35,
+        0.08,
+        -0.1
+      ],
+      "frets": [
+        3,
+        5,
+        4,
+        4,
+        3,
+        3
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 0,
+          "fret": 3,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 3,
+          "fret": 4
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 4
+        },
+        {
+          "finger": 4,
+          "string": 1,
+          "fret": 5
+        }
+      ]
+    },
+    {
+      "index": 61,
+      "id": "ab-major-e-barre",
+      "name": "Ab major (E-shape)",
+      "root": "Ab",
+      "quality": "major",
+      "variant": "e-barre",
+      "shape": "466544",
+      "barre": true,
+      "window_fret": 4,
+      "handOffset": [
+        -0.35,
+        0.08,
+        -0.1
+      ],
+      "frets": [
+        4,
+        6,
+        6,
+        5,
+        4,
+        4
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 0,
+          "fret": 4,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 3,
+          "fret": 5
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 6
+        },
+        {
+          "finger": 4,
+          "string": 1,
+          "fret": 6
+        }
+      ]
+    },
+    {
+      "index": 62,
+      "id": "ab-minor-e-barre",
+      "name": "Ab minor (E-shape)",
+      "root": "Ab",
+      "quality": "minor",
+      "variant": "e-barre",
+      "shape": "466444",
+      "barre": true,
+      "window_fret": 4,
+      "handOffset": [
+        -0.35,
+        0.08,
+        -0.1
+      ],
+      "frets": [
+        4,
+        6,
+        6,
+        4,
+        4,
+        4
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 0,
+          "fret": 4,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 1,
+          "fret": 6
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 6
+        }
+      ]
+    },
+    {
+      "index": 63,
+      "id": "ab-7-e-barre",
+      "name": "Ab7 (E-shape)",
+      "root": "Ab",
+      "quality": "7",
+      "variant": "e-barre",
+      "shape": "464544",
+      "barre": true,
+      "window_fret": 4,
+      "handOffset": [
+        -0.35,
+        0.08,
+        -0.1
+      ],
+      "frets": [
+        4,
+        6,
+        4,
+        5,
+        4,
+        4
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 0,
+          "fret": 4,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 1,
+          "fret": 6
+        },
+        {
+          "finger": 3,
+          "string": 3,
+          "fret": 5
+        }
+      ]
+    },
+    {
+      "index": 64,
+      "id": "ab-m7-e-barre",
+      "name": "Abm7 (E-shape)",
+      "root": "Ab",
+      "quality": "m7",
+      "variant": "e-barre",
+      "shape": "464444",
+      "barre": true,
+      "window_fret": 4,
+      "handOffset": [
+        -0.35,
+        0.08,
+        -0.1
+      ],
+      "frets": [
+        4,
+        6,
+        4,
+        4,
+        4,
+        4
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 0,
+          "fret": 4,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 1,
+          "fret": 6
+        }
+      ]
+    },
+    {
+      "index": 65,
+      "id": "ab-maj7-e-barre",
+      "name": "Abmaj7 (E-shape)",
+      "root": "Ab",
+      "quality": "maj7",
+      "variant": "e-barre",
+      "shape": "465544",
+      "barre": true,
+      "window_fret": 4,
+      "handOffset": [
+        -0.35,
+        0.08,
+        -0.1
+      ],
+      "frets": [
+        4,
+        6,
+        5,
+        5,
+        4,
+        4
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 0,
+          "fret": 4,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 3,
+          "fret": 5
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 5
+        },
+        {
+          "finger": 4,
+          "string": 1,
+          "fret": 6
+        }
+      ]
+    },
+    {
+      "index": 66,
+      "id": "a-major-e-barre",
+      "name": "A major (E-shape)",
+      "root": "A",
+      "quality": "major",
+      "variant": "e-barre",
+      "shape": "577655",
+      "barre": true,
+      "window_fret": 5,
+      "handOffset": [
+        -0.35,
+        0.08,
+        -0.1
+      ],
+      "frets": [
+        5,
+        7,
+        7,
+        6,
+        5,
+        5
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 0,
+          "fret": 5,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 3,
+          "fret": 6
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 7
+        },
+        {
+          "finger": 4,
+          "string": 1,
+          "fret": 7
+        }
+      ]
+    },
+    {
+      "index": 67,
+      "id": "a-minor-e-barre",
+      "name": "A minor (E-shape)",
+      "root": "A",
+      "quality": "minor",
+      "variant": "e-barre",
+      "shape": "577555",
+      "barre": true,
+      "window_fret": 5,
+      "handOffset": [
+        -0.35,
+        0.08,
+        -0.1
+      ],
+      "frets": [
+        5,
+        7,
+        7,
+        5,
+        5,
+        5
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 0,
+          "fret": 5,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 1,
+          "fret": 7
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 7
+        }
+      ]
+    },
+    {
+      "index": 68,
+      "id": "a-7-e-barre",
+      "name": "A7 (E-shape)",
+      "root": "A",
+      "quality": "7",
+      "variant": "e-barre",
+      "shape": "575655",
+      "barre": true,
+      "window_fret": 5,
+      "handOffset": [
+        -0.35,
+        0.08,
+        -0.1
+      ],
+      "frets": [
+        5,
+        7,
+        5,
+        6,
+        5,
+        5
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 0,
+          "fret": 5,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 1,
+          "fret": 7
+        },
+        {
+          "finger": 3,
+          "string": 3,
+          "fret": 6
+        }
+      ]
+    },
+    {
+      "index": 69,
+      "id": "a-m7-e-barre",
+      "name": "Am7 (E-shape)",
+      "root": "A",
+      "quality": "m7",
+      "variant": "e-barre",
+      "shape": "575555",
+      "barre": true,
+      "window_fret": 5,
+      "handOffset": [
+        -0.35,
+        0.08,
+        -0.1
+      ],
+      "frets": [
+        5,
+        7,
+        5,
+        5,
+        5,
+        5
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 0,
+          "fret": 5,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 1,
+          "fret": 7
+        }
+      ]
+    },
+    {
+      "index": 70,
+      "id": "a-maj7-e-barre",
+      "name": "Amaj7 (E-shape)",
+      "root": "A",
+      "quality": "maj7",
+      "variant": "e-barre",
+      "shape": "576655",
+      "barre": true,
+      "window_fret": 5,
+      "handOffset": [
+        -0.35,
+        0.08,
+        -0.1
+      ],
+      "frets": [
+        5,
+        7,
+        6,
+        6,
+        5,
+        5
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 0,
+          "fret": 5,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 3,
+          "fret": 6
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 6
+        },
+        {
+          "finger": 4,
+          "string": 1,
+          "fret": 7
+        }
+      ]
+    },
+    {
+      "index": 71,
+      "id": "b-major-a-barre",
+      "name": "B major (A-shape)",
+      "root": "B",
+      "quality": "major",
+      "variant": "a-barre",
+      "shape": "x24442",
+      "barre": true,
+      "window_fret": 2,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        2,
+        4,
+        4,
+        4,
+        2
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 1,
+          "fret": 2,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 2,
+          "fret": 4
+        },
+        {
+          "finger": 3,
+          "string": 3,
+          "fret": 4
+        },
+        {
+          "finger": 4,
+          "string": 4,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "index": 72,
+      "id": "b-minor-a-barre",
+      "name": "B minor (A-shape)",
+      "root": "B",
+      "quality": "minor",
+      "variant": "a-barre",
+      "shape": "x24432",
+      "barre": true,
+      "window_fret": 2,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        2,
+        4,
+        4,
+        3,
+        2
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 1,
+          "fret": 2,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 4,
+          "fret": 3
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 4
+        },
+        {
+          "finger": 4,
+          "string": 3,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "index": 73,
+      "id": "b-7-a-barre",
+      "name": "B7 (A-shape)",
+      "root": "B",
+      "quality": "7",
+      "variant": "a-barre",
+      "shape": "x24242",
+      "barre": true,
+      "window_fret": 2,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        2,
+        4,
+        2,
+        4,
+        2
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 1,
+          "fret": 2,
+          "barreTo": 5
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 4
+        },
+        {
+          "finger": 4,
+          "string": 4,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "index": 74,
+      "id": "b-m7-a-barre",
+      "name": "Bm7 (A-shape)",
+      "root": "B",
+      "quality": "m7",
+      "variant": "a-barre",
+      "shape": "x24232",
+      "barre": true,
+      "window_fret": 2,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        2,
+        4,
+        2,
+        3,
+        2
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 1,
+          "fret": 2,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 4,
+          "fret": 3
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "index": 75,
+      "id": "b-maj7-a-barre",
+      "name": "Bmaj7 (A-shape)",
+      "root": "B",
+      "quality": "maj7",
+      "variant": "a-barre",
+      "shape": "x24342",
+      "barre": true,
+      "window_fret": 2,
+      "handOffset": [
+        0,
+        0,
+        0
+      ],
+      "frets": [
+        null,
+        2,
+        4,
+        3,
+        4,
+        2
+      ],
+      "placements": [
+        {
+          "finger": 1,
+          "string": 1,
+          "fret": 2,
+          "barreTo": 5
+        },
+        {
+          "finger": 2,
+          "string": 3,
+          "fret": 3
+        },
+        {
+          "finger": 3,
+          "string": 2,
+          "fret": 4
+        },
+        {
+          "finger": 4,
+          "string": 4,
+          "fret": 4
+        }
+      ]
+    }
+  ]
+}

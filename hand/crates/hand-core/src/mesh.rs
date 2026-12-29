@@ -196,6 +196,7 @@ fn add_cylinder(mesh: &mut Mesh, p0: Vec3, p1: Vec3, radius0: f32, radius1: f32,
     }
 }
 
+const COLOR_HEAD: [f32; 4] = [0.165, 0.106, 0.067, 1.0]; // darker headstock wood
 const COLOR_NECK: [f32; 4] = [0.227, 0.149, 0.094, 1.0]; // #3a2618
 const COLOR_BOARD: [f32; 4] = [0.122, 0.090, 0.078, 1.0]; // #1f1714
 const COLOR_NUT: [f32; 4] = [0.941, 0.902, 0.824, 1.0]; // #f0e6d2
@@ -207,7 +208,13 @@ const COLOR_NAIL: [f32; 4] = [1.0, 0.91, 0.72, 1.0];
 const COLOR_MARK: [f32; 4] = [0.18, 0.659, 0.416, 1.0]; // #2ea86a
 const COLOR_MARK_RING: [f32; 4] = [0.918, 1.0, 0.953, 1.0];
 
-pub fn build_fretboard(scene: &mut Scene) {
+pub fn build_fretboard(scene: &mut Scene, window_fret: usize) {
+    // The neck runs from the REAL nut (absolute fret 0) through the 5-fret
+    // window, so at higher frets several real frets toward the head stay in
+    // frame even when the nut and headstock themselves are out of view.
+    let nut_z = nut_z_in(window_fret);
+    let tail_z = BOARD_LENGTH + 0.4;
+
     // D-shaped neck cross-section (flat top, rounded back)
     let mut neck = Mesh::new("neck", COLOR_NECK);
     let hw = (BOARD_WIDTH + 0.28) * 0.5;
@@ -223,35 +230,57 @@ pub fn build_fretboard(scene: &mut Scene) {
         outline.push((x, y));
     }
     outline.push((-hw, -h * 0.35));
-    add_extrusion(&mut neck, &outline, -0.5, BOARD_LENGTH + 0.4);
+    add_extrusion(&mut neck, &outline, nut_z - 0.12, tail_z);
     scene.push(neck);
 
     // Fretboard surface
     let mut board = Mesh::new("board", COLOR_BOARD);
-    add_box(&mut board, Vec3::new(0.0, 0.03, BOARD_LENGTH / 2.0 - 0.05), Vec3::new(BOARD_WIDTH + 0.18, 0.06, BOARD_LENGTH + 0.75));
+    let board_start = nut_z - 0.05;
+    let board_end = BOARD_LENGTH + 0.325;
+    add_box(&mut board, Vec3::new(0.0, 0.03, (board_start + board_end) * 0.5),
+        Vec3::new(BOARD_WIDTH + 0.18, 0.06, board_end - board_start));
     scene.push(board);
 
-    // Nut
+    // Real nut at absolute fret 0 (visible for low windows, off-screen above)
     let mut nut = Mesh::new("nut", COLOR_NUT);
-    add_box(&mut nut, Vec3::new(0.0, 0.08, 0.0), Vec3::new(BOARD_WIDTH + 0.2, 0.16, 0.14));
+    add_box(&mut nut, Vec3::new(0.0, 0.08, nut_z), Vec3::new(BOARD_WIDTH + 0.2, 0.16, 0.14));
     scene.push(nut);
 
-    // Frets
+    // Headstock with six tuning pegs (the unmistakable head end of the guitar)
+    let head_end = nut_z - HEADSTOCK_LENGTH;
+    let mut head = Mesh::new("headstock", COLOR_HEAD);
+    add_box(&mut head, Vec3::new(0.0, -0.04, (head_end + nut_z - 0.08) * 0.5),
+        Vec3::new(BOARD_WIDTH + 0.55, 0.18, HEADSTOCK_LENGTH - 0.08));
+    scene.push(head);
+    let mut pegs = Mesh::new("tuning-pegs", COLOR_FRET);
+    for side in [-1.0_f32, 1.0] {
+        for i in 0..3 {
+            let pz = nut_z - HEADSTOCK_PEG_START - i as f32 * HEADSTOCK_PEG_SPACING;
+            let x0 = side * (BOARD_WIDTH * 0.5 + 0.18);
+            let x1 = side * (BOARD_WIDTH * 0.5 + 0.44);
+            add_cylinder(&mut pegs, Vec3::new(x0, -0.02, pz), Vec3::new(x1, -0.02, pz), 0.045, 0.045, 8, true);
+            add_sphere(&mut pegs, Vec3::new(x1, -0.02, pz), 0.09, 8, 6);
+        }
+    }
+    scene.push(pegs);
+
+    // Every real fret from the nut through the far edge of the window
     let mut frets = Mesh::new("frets", COLOR_FRET);
-    for f in 1..=FRETS_SHOWN {
-        let z = fret_line_z(f);
+    for f in 1..=window_fret + FRETS_SHOWN - 1 {
+        let z = fret_line_z_in(f, window_fret);
         let left = Vec3::new(-BOARD_WIDTH / 2.0 - 0.09, 0.065, z);
         let right = Vec3::new(BOARD_WIDTH / 2.0 + 0.09, 0.065, z);
         add_cylinder(&mut frets, left, right, 0.028, 0.028, 12, true);
     }
     scene.push(frets);
 
-    // Strings
+    // Strings run from the tuning pegs over the nut to the body end
     let mut strings = Mesh::new("strings", COLOR_STRING);
     for i in 0..STRING_COUNT {
         let x = string_x(i);
         let r = 0.012 + (STRING_COUNT - 1 - i) as f32 * 0.003; // low strings thicker
-        add_cylinder(&mut strings, Vec3::new(x, STRING_Y, -0.35), Vec3::new(x, STRING_Y, BOARD_LENGTH + 0.3), r, r, 8, true);
+        add_cylinder(&mut strings, Vec3::new(x, STRING_Y, nut_z - STRING_HEAD_REACH),
+            Vec3::new(x, STRING_Y, BOARD_LENGTH + 0.41), r, r, 8, true);
     }
     scene.push(strings);
 }
@@ -298,7 +327,7 @@ fn add_thumb_mesh(scene: &mut Scene, joints: [Vec3; 4], name: &str) {
 }
 
 pub fn build_hand(scene: &mut Scene, chord: &Chord) {
-    let (fingers, thumb) = pose_hand(chord.placements, chord.hand_offset, chord.barre);
+    let (fingers, thumb) = pose_hand(chord.placements, chord.hand_offset, chord.barre, chord.window_fret);
     let off = chord.hand_offset;
     // Barre chords use a different wrist position: the wrist drops lower and the
     // thumb clamps behind the neck (counter-pressure for the barre). Open chords
@@ -344,7 +373,7 @@ pub fn build_markers(scene: &mut Scene, chord: &Chord) {
     let mut marks = Mesh::new("markers", COLOR_MARK);
     let mut rings = Mesh::new("marker-rings", COLOR_MARK_RING);
     for p in chord.placements {
-        let z = fret_z(p.fret);
+        let z = fret_z_in(p.fret, chord.window_fret);
         if let Some(to) = p.barre_to_string_index {
             let x0 = string_x(p.string_index);
             let x1 = string_x(to);
@@ -368,8 +397,51 @@ pub fn build_markers(scene: &mut Scene, chord: &Chord) {
 
 pub fn build_scene(chord: &Chord) -> Scene {
     let mut scene = Scene::new();
-    build_fretboard(&mut scene);
+    build_fretboard(&mut scene, chord.window_fret);
     build_hand(&mut scene, chord);
     build_markers(&mut scene, chord);
     scene
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn z_bounds(mesh: &Mesh) -> (f32, f32) {
+        let mut lo = f32::INFINITY;
+        let mut hi = f32::NEG_INFINITY;
+        for k in (0..mesh.positions.len()).step_by(3) {
+            lo = lo.min(mesh.positions[k + 2]);
+            hi = hi.max(mesh.positions[k + 2]);
+        }
+        (lo, hi)
+    }
+
+    #[test]
+    fn headstock_matches_blender_proportions() {
+        // Applied from the user's Blender edit of the exported GLB: the 1.35
+        // stub became ~4.06 long, pegs spread down it (round, not object-
+        // stretched), and the strings extend to the far peg pair. Bounds are
+        // relative to the real nut and shift with the board window.
+        for window_fret in [1usize, 5, 9] {
+            let mut scene = Scene::new();
+            build_fretboard(&mut scene, window_fret);
+            let nut_z = nut_z_in(window_fret);
+            let head = scene.meshes.iter().find(|m| m.name == "headstock").unwrap();
+            let (hlo, hhi) = z_bounds(head);
+            assert!((hlo - (nut_z - 4.055)).abs() < 1e-4, "window {window_fret}: head end {hlo}");
+            assert!((hhi - (nut_z - 0.08)).abs() < 1e-4, "window {window_fret}: head nut-side {hhi}");
+
+            let pegs = scene.meshes.iter().find(|m| m.name == "tuning-pegs").unwrap();
+            let (plo, phi) = z_bounds(pegs);
+            // Outer peg centers at 0.845 and 3.339 from the nut, radius 0.09.
+            assert!((plo - (nut_z - 3.339 - 0.09)).abs() < 0.01, "window {window_fret}: peg far end {plo}");
+            assert!((phi - (nut_z - 0.845 + 0.09)).abs() < 0.01, "window {window_fret}: peg near end {phi}");
+
+            let strings = scene.meshes.iter().find(|m| m.name == "strings").unwrap();
+            let (slo, shi) = z_bounds(strings);
+            assert!((slo - (nut_z - 3.113)).abs() < 1e-4, "window {window_fret}: string head end {slo}");
+            assert!((shi - (BOARD_LENGTH + 0.41)).abs() < 1e-4, "window {window_fret}: string body end {shi}");
+        }
+    }
 }

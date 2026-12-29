@@ -17,6 +17,14 @@ pub const STRING_SPACING: f32 = 0.36;
 pub const FRET_SPACING: f32 = 0.82;
 pub const BOARD_WIDTH: f32 = (STRING_COUNT as f32 - 1.0) * STRING_SPACING; // 1.80
 pub const BOARD_LENGTH: f32 = FRETS_SHOWN as f32 * FRET_SPACING;           // 4.10
+/// Headstock proportions from the user's Blender edit of the exported GLB:
+/// the 1.35 stub was stretched ~3.12× longer, the pegs spread down its length,
+/// and the strings extended to the far peg pair. Values are relative to the
+/// real nut (`nut_z_in`); the peg spheres stay round rather than object-scaled.
+pub const HEADSTOCK_LENGTH: f32 = 4.055;
+pub const HEADSTOCK_PEG_START: f32 = 0.845;
+pub const HEADSTOCK_PEG_SPACING: f32 = 1.247;
+pub const STRING_HEAD_REACH: f32 = 3.113;
 pub const NECK_DEPTH: f32 = 0.62;
 pub const STRING_Y: f32 = 0.11;
 pub const PRESS_Y: f32 = 0.17;
@@ -32,6 +40,25 @@ pub fn fret_z(fret: usize) -> f32 {
 
 pub fn fret_line_z(fret: usize) -> f32 {
     fret as f32 * FRET_SPACING
+}
+
+/// An absolute fret's Z within a 5-fret board window starting at `window_fret`.
+/// For `window_fret == 1` this is identical to `fret_z`; for higher frets the
+/// window's first fret sits where fret 1 sits on the open board, so a movable
+/// barre shape keeps the exact same hand pose at every position on the neck.
+pub fn fret_z_in(fret: usize, window_fret: usize) -> f32 {
+    let rel = fret as isize + 1 - window_fret as isize;
+    (rel as f32 - 0.5) * FRET_SPACING
+}
+
+pub fn fret_line_z_in(fret: usize, window_fret: usize) -> f32 {
+    let rel = fret as isize + 1 - window_fret as isize;
+    rel as f32 * FRET_SPACING
+}
+
+/// Relative Z of the real nut (the fret-0 line) within `window_fret`'s window.
+pub fn nut_z_in(window_fret: usize) -> f32 {
+    fret_line_z_in(0, window_fret)
 }
 
 /// MCP bases on the +X (high-e) side of the neck, from the original model.
@@ -162,9 +189,10 @@ pub fn open_thumb_pose(hand_offset: Vec3) -> ThumbPose {
 /// chords: the thumb clamps the middle of the neck back to provide counter-
 /// pressure while the index barres. We model that as a 3-segment fixed-length
 /// wrap from the (offset) CMC to a contact point on the neck back.
-pub fn barre_thumb_pose(hand_offset: Vec3, fret: usize) -> ThumbPose {
+/// `rel_fret` is the barre's fret relative to the board window (1 = window's first fret).
+pub fn barre_thumb_pose(hand_offset: Vec3, rel_fret: usize) -> ThumbPose {
     let cmc = THUMB_CMC.add(hand_offset);
-    let target = Vec3::new(-0.05, -0.44, fret_z(fret));
+    let target = Vec3::new(-0.05, -0.44, fret_z(rel_fret));
     // Bend hint: wrap under the neck (downward, slightly toward bass/nut) so
     // the thumb comes around the back rather than cutting through the neck.
     let bend = Vec3::new(-0.2, -1.0, -0.3);
@@ -235,6 +263,15 @@ mod tests {
                 assert!((d.length() - 1.0).abs() < 1e-5);
             }
         }
+    }
+
+    #[test]
+    fn higher_windows_extend_the_neck_toward_the_nut() {
+        assert!(nut_z_in(1).abs() < 1e-4);
+        assert!(nut_z_in(5) < nut_z_in(1)); // nut lies behind the framed window
+        assert!((fret_z_in(5, 5) - fret_z_in(1, 1)).abs() < 1e-4);
+        assert!(fret_z_in(1, 7) < fret_z_in(4, 7)); // head-side frets remain before the window
+        assert!((fret_line_z_in(0, 7) - nut_z_in(7)).abs() < 1e-4);
     }
 
     #[test]

@@ -758,10 +758,29 @@ unrelated paths).
   against `/__git` so the ear-check page can shout "STALE BUILD" instead of
   letting you judge the wrong code. `npm run here` does the same check in a terminal.
 - `fret-hand.html` + `hand/` + `docs/finger-skeleton-model.md` +
-  `docs/chord-fingering-transitions.md` — standalone 3D fret-hand page (23 chord
-  shapes: 8 open + 8 M/R/P + F/Fm/Bb/Bbm/Bb7/Bbm7/Bbmaj7 barres), now a thin shell loading the
-  Rust/WASM engine in `hand/` and a WebGL2 viewer (`hand/web/viewer.js`). `hand/`
-  is a Cargo workspace: `hand-core` (pure Rust: fixed-length skeleton, planar IK,
+  `docs/chord-fingering-transitions.md` — standalone 3D fret-hand page (76 chord
+  shapes: 23 approved base shapes + 53 generated movable E/A-shape barres giving
+  all 12 roots × 5 core qualities = 60/60 coverage), now a thin shell loading the
+  Rust/WASM engine in `hand/` and a WebGL2 viewer (`hand/web/viewer.js`). The
+  chords are saved in `hand/web/chords.json` (`guitar-thing-hand-chord-v1`:
+  root/quality/variant, window_fret, frets, barre, handOffset, finger placements)
+  so future work can build on and interpolate between them; `window_fret` frames
+  the 5-fret board at a movable barre's absolute position so the hand pose is
+  identical up the neck, while the neck continues back to the real nut + headstock
+  with head-side fret numbers so the head direction stays visible. The headstock
+  proportions come from the user's Blender edit of the GLB (`HEADSTOCK_LENGTH`
+  4.055, pegs 0.845/2.092/3.339 from the nut, strings reaching 3.113 back —
+  round pegs, not the object-scaled ovals Blender produced); `mesh.rs`'s test and
+  `smoke.mjs` guard them. `node scripts/gen-hand-chords.mjs` regenerates both the
+  JSON catalog and `hand/crates/hand-core/src/barre_chords.rs` from the E/A-shape
+  templates (skipping fret-1 duplicates of approved base shapes). The viewer's
+  Root / Quality / Fingering button picker (`hand/web/viewer.js` + pure
+  `hand/web/picker.js`) reads that catalog; `picker.js` enables any Quality with
+  a shape in some variant and auto-selects an available Fingering (C minor is
+  A-shape only, so it must not be greyed out while Standard is selected).
+  `scripts/smoke.mjs` checks coverage, spelling, window labels, picker reachability
+  and WASM alignment.
+  `hand/` is a Cargo workspace: `hand-core` (pure Rust: fixed-length skeleton, planar IK,
   whole-hand accommodation, procedural meshes, GLB export) and `hand-web`
   (wasm-bindgen API). Rebuild the committed pkg after Rust changes with
   `cd hand && cargo test && cargo build -p hand-web --target wasm32-unknown-unknown --release && wasm-bindgen --target web --out-dir web/pkg target/wasm32-unknown-unknown/release/hand_web.wasm` (requires rustup + wasm32 target + wasm-bindgen-cli; `hand/target/` is gitignored).

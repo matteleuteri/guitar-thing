@@ -659,6 +659,15 @@ throws(() => parseRiff("wibble 5", riffOpts), "directive: misspelled keyword thr
       "fret-hand.html has the scene mount and chord readout",
     );
     check(
+      /id="rootButtons"/.test(fretHand) && /id="qualityButtons"/.test(fretHand) &&
+        /id="variantButtons"/.test(fretHand) && !/id="prev"/.test(fretHand) && !/id="next"/.test(fretHand),
+      "fret-hand.html uses the root/quality/fingering button picker instead of prev/next",
+    );
+    check(
+      /76 chords/.test(fretHand),
+      "fret-hand.html states the current chord count",
+    );
+    check(
       /href="\.\/index\.html"/.test(fretHand),
       "fret-hand.html links back to the finder (root-relative, not debug/)",
     );
@@ -671,6 +680,10 @@ throws(() => parseRiff("wibble 5", riffOpts), "directive: misspelled keyword thr
     // The viewer imports the generated wasm-bindgen pkg; both must be present.
     const viewer = await readFile(new URL("../hand/web/viewer.js", import.meta.url), "utf8");
     check(/from '\.\/pkg\/hand_web\.js'/.test(viewer), "hand/web/viewer.js imports the wasm-bindgen pkg");
+    check(
+      /'e-barre': 'E-shape'/.test(viewer) && /'a-barre': 'A-shape'/.test(viewer),
+      "the picker labels the movable barre variants E-shape / A-shape",
+    );
     const pkgJs = await readFile(new URL("../hand/web/pkg/hand_web.js", import.meta.url), "utf8");
     check(/export/.test(pkgJs), "hand/web/pkg/hand_web.js exists (built wasm-bindgen output)");
     // Exercise the shipped wasm engine: every chord yields a finite scene, labels and GLB.
@@ -678,27 +691,117 @@ throws(() => parseRiff("wibble 5", riffOpts), "directive: misspelled keyword thr
     const wasmApi = await import("../hand/web/pkg/hand_web.js");
     await wasmApi.default({ module_or_path: wasm });
     const n = wasmApi.chord_count();
-    check(n === 23, "the hand engine ships 23 chords (8 base + 8 M/R/P + 7 barres)");
-    let finite = true;
+    check(n === 76, "the hand engine ships 76 chords (23 base + 53 movable barres)");
+    const catalogBefore = JSON.parse(await readFile(new URL("../hand/web/chords.json", import.meta.url), "utf8"));
+    let finite = true, headSide = true;
     for (let i = 0; i < n; i++) {
       const scene = new wasmApi.HandScene(i);
+      let minZ = Infinity;
       for (let m = 0; m < scene.mesh_count(); m++) {
-        for (const v of scene.mesh_positions(m)) { if (!Number.isFinite(v)) finite = false; }
+        const pos = scene.mesh_positions(m);
+        for (let k = 0; k < pos.length; k += 3) {
+          if (!Number.isFinite(pos[k]) || !Number.isFinite(pos[k + 1]) || !Number.isFinite(pos[k + 2])) finite = false;
+          if (pos[k + 2] < minZ) minZ = pos[k + 2];
+        }
       }
+      // Headstock proportions from the user's Blender edit: 4.055 past the real
+      // nut, so the neck visibly extends toward the head at every window.
+      const nutZ = -(catalogBefore.chords[i].window_fret - 1) * 0.82;
+      if (Math.abs(minZ - (nutZ - 4.055)) > 0.01) headSide = false;
       scene.free();
       const glb = wasmApi.chord_glb(i);
       if (String.fromCharCode(...glb.slice(0, 4)) !== "glTF") finite = false;
       if (JSON.parse(wasmApi.chord_labels_json(i)).length === 0) finite = false;
     }
     check(finite, "every hand scene has finite vertices, labels and a valid GLB header");
+    check(headSide, "every hand scene has the Blender-proportioned headstock past the nut");
     const barres = [];
     for (let i = 0; i < n; i++) {
       if (/barre strings/.test(wasmApi.chord_placements_text(i))) {
         barres.push(`${wasmApi.chord_name(i)} ${wasmApi.chord_shape(i)}`);
       }
     }
-    check(barres.join(" | ") === "F major 133211 | F minor 133111 | Bb major x13331 | Bb minor x13321 | Bb7 x13131 | Bbm7 x13121 | Bbmaj7 x13231",
-      `the barre chords ship with their shapes (${barres.join(" | ")})`);
+    check(barres.slice(0, 7).join(" | ") === "F major 133211 | F minor 133111 | Bb major x13331 | Bb minor x13321 | Bb7 x13131 | Bbm7 x13121 | Bbmaj7 x13231",
+      `the approved barre chords keep their shapes (${barres.slice(0, 7).join(" | ")})`);
+    check(barres.length === 60, `one barre per root × core quality (${barres.length})`);
+
+    const chordCatalog = JSON.parse(await readFile(new URL("../hand/web/chords.json", import.meta.url), "utf8"));
+    check(chordCatalog.format === "guitar-thing-hand-chord-v1", "hand chord catalog declares its format");
+    check(Array.isArray(chordCatalog.chords) && chordCatalog.chords.length === n,
+      `hand chord catalog has ${n} entries`);
+    const fingers = ["?", "index", "middle", "ring", "pinky"];
+    const strings = ["E2", "A2", "D3", "G3", "B3", "E4"];
+    const rootPcs = { C: 0, Db: 1, D: 2, Eb: 3, E: 4, F: 5, Gb: 6, G: 7, Ab: 8, A: 9, Bb: 10, B: 11 };
+    const qualityPcs = { major: [0, 4, 7], minor: [0, 3, 7], "7": [0, 4, 7, 10], m7: [0, 3, 7, 10], maj7: [0, 4, 7, 11] };
+    const openMidi = [40, 45, 50, 55, 59, 64];
+    const covered = new Set();
+    let spellingOk = true, windowOk = true, fitOk = true;
+    const templates = new Map();
+    for (const c of chordCatalog.chords) {
+      check(wasmApi.chord_name(c.index) === c.name, `catalog name matches wasm for index ${c.index}`);
+      check(wasmApi.chord_shape(c.index) === c.shape, `catalog shape matches wasm for ${c.name}`);
+      check(JSON.stringify(JSON.parse(wasmApi.chord_frets_json(c.index))) === JSON.stringify(c.frets),
+        `catalog frets match wasm for ${c.name}`);
+      const text = wasmApi.chord_placements_text(c.index);
+      check(Array.isArray(c.placements) && c.placements.length > 0, `catalog placements present for ${c.name}`);
+      for (const p of c.placements) {
+        const span = p.barreTo != null
+          ? `barre strings ${strings[p.string]}–${strings[p.barreTo]}`
+          : `string ${strings[p.string]}`;
+        check(text.includes(`finger ${p.finger} (${fingers[p.finger]}) → ${span} fret ${p.fret}`),
+          `catalog placement ${p.finger}/${p.string}/${p.fret} matches wasm for ${c.name}`);
+      }
+      check(/barre strings/.test(text) === c.barre, `catalog barre flag matches wasm for ${c.name}`);
+      check(typeof c.barre === "boolean" && Array.isArray(c.handOffset) && c.handOffset.length === 3,
+        `catalog pose fields present for ${c.name}`);
+      // Every chord spells its root + quality from its absolute frets.
+      const pcs = [...new Set(c.frets.flatMap((f, s) => (f == null ? [] : [(openMidi[s] + f) % 12])))].sort((a, b) => a - b);
+      const want = qualityPcs[c.quality].map((i) => (rootPcs[c.root] + i) % 12).sort((a, b) => a - b);
+      if (JSON.stringify(pcs) !== JSON.stringify(want)) spellingOk = false;
+      covered.add(`${c.root}:${c.quality}`);
+      // The 5-fret window frames this chord's frets and its labels show absolute frets.
+      const window = c.window_fret ?? 1;
+      if (window < 1 || c.frets.some((f) => f != null && f > 0 && (f < window || f > window + 4))) fitOk = false;
+      const fretNums = JSON.parse(wasmApi.chord_labels_json(c.index))
+        .filter((l) => l.color[0] === 0.682).map((l) => l.text);
+      const firstLabel = Math.max(1, window - 3);
+      if (fretNums[0] !== String(firstLabel) ||
+          fretNums[fretNums.length - 1] !== String(window + 4) ||
+          fretNums.length !== window + 4 - firstLabel + 1) windowOk = false;
+      // Movable barres of one shape family share one relative shape + hand offset.
+      if (c.variant === "e-barre" || c.variant === "a-barre") {
+        const key = `${c.variant}:${c.quality}`;
+        const rel = JSON.stringify({ offsets: c.frets.map((f) => (f == null ? null : f - window)),
+          placements: c.placements.map((p) => [p.finger, p.string, p.fret - window, p.barreTo ?? null]),
+          handOffset: c.handOffset });
+        if (templates.has(key) && templates.get(key) !== rel) fitOk = false;
+        templates.set(key, rel);
+      }
+    }
+    check(covered.size === 60, `catalog covers all 12 roots × 5 core qualities (${covered.size}/60)`);
+    // Picker: changing Quality/Root must enable any quality that exists in SOME
+    // variant, not only in the previously selected variant (C minor is A-shape).
+    const { isAvailable, resolvePick } = await import("../hand/web/picker.js");
+    const start = { root: "C", quality: "major", variant: "standard" };
+    check(isAvailable(chordCatalog.chords, start, "quality", "minor"),
+      "C minor's Quality button is enabled even while Standard fingering is selected");
+    const cMinor = resolvePick(chordCatalog.chords, { ...start, quality: "minor" });
+    check(cMinor.chord && cMinor.chord.root === "C" && cMinor.chord.quality === "minor" &&
+      cMinor.chord.shape === "x35543" && cMinor.pick.variant === "a-barre",
+      `selecting C minor resolves to its A-shape barre (${cMinor.chord?.name})`);
+    let pickerOk = true;
+    for (const root of Object.keys(rootPcs)) {
+      for (const quality of Object.keys(qualityPcs)) {
+        const from = { root, quality: "major", variant: "standard" };
+        if (!isAvailable(chordCatalog.chords, from, "quality", quality)) pickerOk = false;
+        const resolved = resolvePick(chordCatalog.chords, { ...from, quality });
+        if (!resolved.chord || resolved.chord.root !== root || resolved.chord.quality !== quality) pickerOk = false;
+      }
+    }
+    check(pickerOk, "every root × core quality is selectable through the picker buttons");
+    check(spellingOk, "every catalog chord spells its root and quality");
+    check(windowOk, "3D hand fret labels show each chord's absolute 5-fret window");
+    check(fitOk, "movable barres fit their window and keep one relative shape + hand pose");
   }
 
   // ---- The tool tab strip (Chords / Text / Settings). ----
