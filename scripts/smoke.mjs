@@ -625,8 +625,8 @@ throws(() => parseRiff("wibble 5", riffOpts), "directive: misspelled keyword thr
     "the Pages workflow copies riff.html, tuner.html, and fret-hand.html (otherwise they 404 live)",
   );
   check(
-    /cp -r hand\/web _site\/hand\//.test(workflow),
-    "the Pages workflow copies hand/ (the Rust/WASM fret-hand runtime) or the live page 404s its viewer",
+    /mkdir -p _site\/hand\s*\n\s*cp -r hand\/web _site\/hand\//.test(workflow),
+    "the Pages workflow creates _site/hand before copying hand/web, so the deployed path stays hand/web (otherwise fret-hand.html 404s)",
   );
 
   // ---- The Note Identifier page (tuner.html). ----

@@ -31,6 +31,7 @@ jobs:
           cp -r dist _site/
           cp -r debug _site/
           cp -r assets _site/ 2>/dev/null || true
+          mkdir -p _site/hand
           cp -r hand/web _site/hand/
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
