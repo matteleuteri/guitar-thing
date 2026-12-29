@@ -93,7 +93,7 @@ through `mcp` and `target` (horizontal direction `dir` in XZ, Y is arch/curl):
    ≤ ~1.85 rad, DIP flexion ≤ ~1.35 rad, no hyperextension).
 
 `finger_pose_is_planar` asserts every PIP/DIP lies in that vertical plane for all
-20 chords; `all_chords_have_fixed_segment_lengths` asserts every segment equals
+23 chords; `all_chords_have_fixed_segment_lengths` asserts every segment equals
 its `FINGER_LENGTHS` / `THUMB_LENGTHS` entry.
 
 ### Whole-hand accommodation

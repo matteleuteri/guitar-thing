@@ -758,8 +758,8 @@ unrelated paths).
   against `/__git` so the ear-check page can shout "STALE BUILD" instead of
   letting you judge the wrong code. `npm run here` does the same check in a terminal.
 - `fret-hand.html` + `hand/` + `docs/finger-skeleton-model.md` +
-  `docs/chord-fingering-transitions.md` — standalone 3D fret-hand page (20 chord
-  shapes: 8 open + 8 M/R/P + F/Fm/Bb/Bbm barres), now a thin shell loading the
+  `docs/chord-fingering-transitions.md` — standalone 3D fret-hand page (23 chord
+  shapes: 8 open + 8 M/R/P + F/Fm/Bb/Bbm/Bb7/Bbm7/Bbmaj7 barres), now a thin shell loading the
   Rust/WASM engine in `hand/` and a WebGL2 viewer (`hand/web/viewer.js`). `hand/`
   is a Cargo workspace: `hand-core` (pure Rust: fixed-length skeleton, planar IK,
   whole-hand accommodation, procedural meshes, GLB export) and `hand-web`

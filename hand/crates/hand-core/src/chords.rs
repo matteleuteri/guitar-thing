@@ -1,4 +1,4 @@
-//! Chord catalogue: the 17 shapes from the fret-hand page plus 3 barre chords.
+//! Chord catalogue: the 17 shapes from the fret-hand page plus 6 barre chords.
 //!
 //! Each chord is a name, a 6-string shape (low E to high e), the frets used for
 //! marker display, and the finger placements the solver poses. `hand_offset` is a
@@ -297,6 +297,49 @@ const BB_MINOR: Chord = Chord {
     ],
 };
 
+const BB7: Chord = Chord {
+    name: "Bb7",
+    shape: "x13131",
+    frets: [None, Some(1), Some(3), Some(1), Some(3), Some(1)],
+    hand_offset: Vec3::ZERO,
+    barre: true,
+    // A-shape dominant 7 barre: index barres, middle on D3, ring on B3.
+    placements: &[
+        Placement::barre(1, 1, 1, 5),
+        Placement::simple(2, 3, 2),
+        Placement::simple(4, 3, 3),
+    ],
+};
+
+const BBM7: Chord = Chord {
+    name: "Bbm7",
+    shape: "x13121",
+    frets: [None, Some(1), Some(3), Some(1), Some(2), Some(1)],
+    hand_offset: Vec3::ZERO,
+    barre: true,
+    // A-shape minor 7 barre: index barres, middle on B2, ring on D3.
+    placements: &[
+        Placement::barre(1, 1, 1, 5),
+        Placement::simple(2, 3, 3),
+        Placement::simple(4, 2, 2),
+    ],
+};
+
+const BBMAJ7: Chord = Chord {
+    name: "Bbmaj7",
+    shape: "x13231",
+    frets: [None, Some(1), Some(3), Some(2), Some(3), Some(1)],
+    hand_offset: Vec3::ZERO,
+    barre: true,
+    // A-shape major 7 barre: index barres, middle on G2, ring on D3, pinky on B3.
+    placements: &[
+        Placement::barre(1, 1, 1, 5),
+        Placement::simple(2, 3, 3),
+        Placement::simple(3, 2, 2),
+        Placement::simple(4, 3, 4),
+    ],
+};
+
 pub const CHORDS: &[Chord] = &[
     C_MAJOR,
     G_MAJOR,
@@ -318,6 +361,9 @@ pub const CHORDS: &[Chord] = &[
     F_MINOR,
     BB_MAJOR,
     BB_MINOR,
+    BB7,
+    BBM7,
+    BBMAJ7,
 ];
 
 #[cfg(test)]
@@ -327,10 +373,13 @@ mod tests {
     #[test]
     fn barre_shapes_spell_their_chords() {
         let open_midi = [40, 45, 50, 55, 59, 64]; // E2 A2 D3 G3 B3 E4
-        let expected: [(&str, &[i32]); 3] = [
+        let expected: [(&str, &[i32]); 6] = [
             ("F minor", &[5, 8, 0]),     // F, Ab, C
             ("Bb major", &[10, 2, 5]),   // Bb, D, F
             ("Bb minor", &[10, 1, 5]),   // Bb, Db, F
+            ("Bb7", &[10, 2, 5, 8]),     // Bb, D, F, Ab
+            ("Bbm7", &[10, 1, 5, 8]),    // Bb, Db, F, Ab
+            ("Bbmaj7", &[10, 2, 5, 9]),  // Bb, D, F, A
         ];
         for (name, pcs) in expected {
             let chord = CHORDS.iter().find(|c| c.name == name).unwrap();

@@ -678,7 +678,7 @@ throws(() => parseRiff("wibble 5", riffOpts), "directive: misspelled keyword thr
     const wasmApi = await import("../hand/web/pkg/hand_web.js");
     await wasmApi.default({ module_or_path: wasm });
     const n = wasmApi.chord_count();
-    check(n === 20, "the hand engine ships 20 chords (8 base + 8 M/R/P + 4 barres)");
+    check(n === 23, "the hand engine ships 23 chords (8 base + 8 M/R/P + 7 barres)");
     let finite = true;
     for (let i = 0; i < n; i++) {
       const scene = new wasmApi.HandScene(i);
@@ -697,8 +697,8 @@ throws(() => parseRiff("wibble 5", riffOpts), "directive: misspelled keyword thr
         barres.push(`${wasmApi.chord_name(i)} ${wasmApi.chord_shape(i)}`);
       }
     }
-    check(barres.join(" | ") === "F major 133211 | F minor 133111 | Bb major x13331 | Bb minor x13321",
-      `the four barre chords ship with their shapes (${barres.join(" | ")})`);
+    check(barres.join(" | ") === "F major 133211 | F minor 133111 | Bb major x13331 | Bb minor x13321 | Bb7 x13131 | Bbm7 x13121 | Bbmaj7 x13231",
+      `the barre chords ship with their shapes (${barres.join(" | ")})`);
   }
 
   // ---- The tool tab strip (Chords / Text / Settings). ----
